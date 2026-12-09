@@ -2,7 +2,7 @@
 
 [English](README.md) · **[🤗 下载模型权重](https://huggingface.co/YushiWang2025/FAME/tree/main)**
 
-目标说话人语音识别：输入混合语音和目标说话人的参考录音，输出该说话人的文本。模型由 WavLM-Large 和 Qwen3-ASR-1.7B 文本解码器组成。当前验证语言为英语。
+目标说话人语音识别：输入混合语音和目标说话人的参考录音，输出该说话人的文本。模型由 WavLM-Large 和 Qwen3-ASR-1.7B 文本解码器组成。当前评测语言为英语。
 
 > 🧪 FAME 仅在基于 LibriSpeech 合成的数据上进行训练，尚未检查泛化能力。
 
@@ -83,7 +83,7 @@ In order to please her I spoke to her of the abbe conti and I had occasion to qu
 
 ## 🛠️ 安装与下载
 
-已验证环境为 Python 3.12 和 CUDA GPU。先安装适配本机 CUDA 的 PyTorch 2.6，再执行：
+运行环境为 Python 3.12 和 CUDA GPU。先安装适配本机 CUDA 的 PyTorch 2.6，再执行：
 
 ```bash
 git clone https://github.com/wangyushi2025/FAME.git
@@ -130,7 +130,7 @@ python infer.py --model checkpoints/FAME \
 
 ## 📊 测试集与结果
 
-下表为发布模型使用这六份 manifest 的原始完整测试结果，共 43,100 条目标说话人任务。清单公开了实际使用的 mixture、enrollment 和参考文本；同一 mixture 按每个目标说话人分别计数。
+下表为模型在这六份 manifest 上的测试结果，共 43,100 条目标说话人任务。清单公开了实际使用的 mixture、enrollment 和参考文本；同一 mixture 按每个目标说话人分别计数。
 
 | 测试集 / Manifest | 目标说话人任务数 | WER (%) | SER (%) |
 | --- | ---: | ---: | ---: |
@@ -142,7 +142,7 @@ python infer.py --model checkpoints/FAME \
 | [LibriSpeechMix 3 speakers](manifests/librispeechmix_3.jsonl) | 7,860 | 2.55 | 0.52 |
 | **合计** | 43,100 | 4.64 | 0.45 |
 
-WER 使用 CHiME8 文本归一化，合计按总词错误数 / 总参考词数计算；SER 指说话人错误率，目标 WER 必须严格低于其他说话人的 WER，并列也计错。这些是原实验完整评测结果，本次公开清单未重跑全量评测。
+WER 使用 CHiME8 文本归一化，合计按总词错误数 / 总参考词数计算；SER 指说话人错误率，目标 WER 必须严格低于其他说话人的 WER，并列也计错。
 
 所有路径相对于 `--data-root`，参考文本对应混合语音中的目标说话人，不是 enrollment 内容。数据目录布局见 [manifest 说明](manifests/README.md)。
 

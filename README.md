@@ -83,7 +83,7 @@ All spectrograms share the same seconds-per-pixel scale. Enrollment audio ends a
 
 ## 🛠️ Setup and download
 
-Python 3.12 and a CUDA GPU are the tested environment. Install PyTorch 2.6 for your CUDA environment, then:
+Environment: Python 3.12 and a CUDA GPU. Install PyTorch 2.6 for your CUDA environment, then:
 
 ```bash
 git clone https://github.com/wangyushi2025/FAME.git
@@ -142,7 +142,7 @@ The released model was evaluated using these six manifests: 43,100 target-speake
 | [LibriSpeechMix 3 speakers](manifests/librispeechmix_3.jsonl) | 7,860 | 2.55 | 0.52 |
 | **Overall** | 43,100 | 4.64 | 0.45 |
 
-WER uses CHiME8 text normalization; overall WER is total word errors divided by total reference words. SER means speaker error rate: the target WER must be strictly lower than every interferer WER; ties count as errors. These are the original full-evaluation results; publishing the manifests did not rerun the benchmark.
+WER uses CHiME8 text normalization; overall WER is total word errors divided by total reference words. SER means speaker error rate: the target WER must be strictly lower than every interferer WER; ties count as errors.
 
 All paths are relative to `--data-root`. References describe the target speech in the mixture, not the enrollment. See [manifest setup](manifests/README.md) for the dataset layout.
 

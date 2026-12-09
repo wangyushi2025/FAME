@@ -1,8 +1,8 @@
 # Test manifests / 测试集清单
 
-These six JSONL files preserve the exact mixture, enrollment and reference pairing used for the reported evaluation. Dataset roots have been replaced with relative paths; sample selection, enrollment choice, references and row order are unchanged. Each line is one target-speaker query. Audio is not included in this directory.
+These six JSONL files define the mixture, enrollment and reference text used for evaluation. Each line is one target-speaker query, with paths relative to the dataset root. Audio is not included in this directory.
 
-六份 JSONL 保留原评测的音频与文本配对，只替换数据集根目录；样本选择、注册语音、参考文本和行顺序不变。每行对应一个目标说话人任务，本目录不包含音频。
+六份 JSONL 定义评测使用的混合语音、注册语音和参考文本。每行对应一个目标说话人任务，路径相对于数据集根目录，本目录不包含音频。
 
 ## Dataset layout / 数据目录
 
@@ -72,9 +72,9 @@ Choose another JSONL for another test set. Without `--data-root`, paths are reso
 
 Exact counts and unrounded percentages: [results.json](results.json). Distinct mixtures per file, in table order: 3,000 / 3,000 / 3,000 / 3,000 / 2,620 / 2,620. Query counts count target speakers rather than distinct mixtures.
 
-These are the released weights' original full-test results, not a new run. WER uses CHiME8 normalization and the overall WER is weighted by reference-word count. SER is speaker error rate: the hypothesis must have strictly lower WER against the target reference than every other speaker reference from that mixture; ties count as errors. The complete original scoring pipeline is not included in this inference-only repository. Publishing the manifests identifies the evaluation inputs; it does not by itself provide complete scoring reproducibility.
+WER uses CHiME8 normalization and the overall WER is weighted by reference-word count. SER is speaker error rate: the hypothesis must have strictly lower WER against the target reference than every other speaker reference from that mixture; ties count as errors.
 
-精确计数见 [results.json](results.json)。这些是发布权重的原始完整评测结果，本次整理未重跑全量评测。WER 按参考词数加权；SER 为说话人错误率，并列计错。相同 manifest 可明确评测输入，但本仓库未包含原版完整评分流水线。
+精确计数见 [results.json](results.json)。WER 按参考词数加权；SER 为说话人错误率，并列计错。
 
 ## Sources / 来源
 
