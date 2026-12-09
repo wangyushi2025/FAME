@@ -10,64 +10,76 @@
 
 ## 🎧 三说话人试听样例
 
-来自 **Libri3Mix test / mix_both**，含三人语音与噪声。三名目标说话人的 **WER 均为 0%，SER 为 0%**，已用当前 `infer.py` 重新验证。
+来自 **Libri3Mix test / mix_both**，三人 WER 均为 **0%**，SER 为 **0%**。**以下参考与预测文本均来自混合语音中的目标说话人，不是注册语音的文本。**
 
 **Mixture 文件名：**
 
-`5639-40744-0019_4077-13751-0015_6930-81414-0004.wav`
+`2300-131720-0021_1580-141083-0033_3729-6852-0002.wav`
 
-**[▶️ 打开试听页：mixture + 三段 4 秒 enrollment](https://yushiwang2025-fame-demo.static.hf.space/)** · 13.47 s
+[▶️ 播放混合语音](https://yushiwang2025-fame-demo.static.hf.space/#mixture) · 10.95 s
 
-| 说话人 | 原始语音时长 | Enrollment | WER | 说话人错误 |
-| --- | ---: | --- | ---: | ---: |
-| 5639 | 12.06 s | [▶️ 4.00 s](https://yushiwang2025-fame-demo.static.hf.space/#speaker-5639) | 0% | 0 |
-| 4077 | 13.47 s | [▶️ 4.00 s](https://yushiwang2025-fame-demo.static.hf.space/#speaker-4077) | 0% | 0 |
-| 6930 | 9.56 s | [▶️ 4.00 s](https://yushiwang2025-fame-demo.static.hf.space/#speaker-6930) | 0% | 0 |
+[![混合语音的语谱图](assets/demo/mixture-spectrogram.png)](https://yushiwang2025-fame-demo.static.hf.space/#mixture)
 
-[![Mixture 与三个 enrollment 的语谱图](assets/demo/spectrograms.png)](https://yushiwang2025-fame-demo.static.hf.space/)
+**说话人 2300** · 混合语音中目标句长 10.95 s
+
+[▶️ 播放 4 秒注册语音（仅作说话人参考）](https://yushiwang2025-fame-demo.static.hf.space/#speaker-2300)
+
+[![注册语音的语谱图 · 2300](assets/demo/enroll-2300-spectrogram.png)](https://yushiwang2025-fame-demo.static.hf.space/#speaker-2300)
 
 <details>
-<summary>说话人 5639 · 参考文本与预测文本</summary>
+<summary>混合语音中的目标说话人文本（非注册语音）</summary>
 
-**参考文本**
+**混合语音中的参考文本**
 
-WHAT YOU HAD BEST DO MY CHILD IS TO KEEP IT AND PRAY TO IT THAT SINCE IT WAS A WITNESS TO YOUR UNDOING IT WILL DEIGN TO VINDICATE YOUR CAUSE BY ITS RIGHTEOUS JUDGMENT
+THE STREET CONDUCTORS WERE OF THE OVERHEAD POLE LINE CONSTRUCTION AND WERE INSTALLED BY THE CONSTRUCTION COMPANY THAT HAD BEEN ORGANIZED BY EDISON TO BUILD AND EQUIP CENTRAL STATIONS
 
-**预测文本**
+**混合语音中的预测文本**
 
-What you had best do my child is to keep it and pray to it that since it was a witness to your undoing it will deign to vindicate your cause by its righteous judgment.
+The street conductors were of the overhead pole line construction and were installed by the construction company that had been organized by edison to build and equip central stations.
 
 </details>
 
+**说话人 1580** · 混合语音中目标句长 7.45 s
+
+[▶️ 播放 4 秒注册语音（仅作说话人参考）](https://yushiwang2025-fame-demo.static.hf.space/#speaker-1580)
+
+[![注册语音的语谱图 · 1580](assets/demo/enroll-1580-spectrogram.png)](https://yushiwang2025-fame-demo.static.hf.space/#speaker-1580)
+
 <details>
-<summary>说话人 4077 · 参考文本与预测文本</summary>
+<summary>混合语音中的目标说话人文本（非注册语音）</summary>
 
-**参考文本**
+**混合语音中的参考文本**
 
-A SMALL SETTLEMENT HAD BEEN FOUNDED BY MORMON FAMILIES ON SHOAL CREEK AND HERE ON THE THIRTIETH OF OCTOBER EIGHTEEN THIRTY EIGHT A COMPANY OF TWO HUNDRED AND FORTY FELL UPON THE HAPLESS SETTLERS AND BUTCHERED A SCORE
+I WAS HOPING THAT IF THE PAPER ON WHICH HE WROTE WAS THIN SOME TRACE OF IT MIGHT COME THROUGH UPON THIS POLISHED SURFACE NO I SEE NOTHING
 
-**预测文本**
+**混合语音中的预测文本**
 
-A small settlement had been founded by mormon families on shoal creek and here on the thirtieth of october eighteen thirty eight a company of two hundred and forty fell upon the hapless settlers and butchered a score.
+I was hoping that if the paper on which he wrote was thin some trace of it might come through upon this polished surface no I see nothing.
 
 </details>
 
+**说话人 3729** · 混合语音中目标句长 8.78 s
+
+[▶️ 播放 4 秒注册语音（仅作说话人参考）](https://yushiwang2025-fame-demo.static.hf.space/#speaker-3729)
+
+[![注册语音的语谱图 · 3729](assets/demo/enroll-3729-spectrogram.png)](https://yushiwang2025-fame-demo.static.hf.space/#speaker-3729)
+
 <details>
-<summary>说话人 6930 · 参考文本与预测文本</summary>
+<summary>混合语音中的目标说话人文本（非注册语音）</summary>
 
-**参考文本**
+**混合语音中的参考文本**
 
-THE STORY OF ITS EVIL INFLUENCE CAME BACK TO ME AND IN MY BEWILDERED CONDITION I WONDERED WHETHER THERE WAS NOT SOME TRUTH IN WHAT HAD BEEN SAID
+IN ORDER TO PLEASE HER I SPOKE TO HER OF THE ABBE CONTI AND I HAD OCCASION TO QUOTE TWO LINES OF THAT PROFOUND WRITER
 
-**预测文本**
+**混合语音中的预测文本**
 
-The story of its evil influence came back to me and in my bewildered condition I wondered whether there was not some truth in what had been said.
+In order to please her I spoke to her of the abbe conti and I had occasion to quote two lines of that profound writer.
 
 </details>
 
-四行语谱图的时间轴单位长度一致，enrollment 只画到 4 秒，其后留空。WER 使用 CHiME8 文本归一化；SER 指说话人错误率。时长为原始句子长度，非 max 模式补零后的长度。此处展示混合语音中各人的文本；enrollment 来自同一说话人的另一条录音。
+四张语谱图的时间轴单位长度一致；注册语音只到 4 秒，其后留空。SER 指说话人错误率。
 
-[样例来源与音频许可](assets/demo/ATTRIBUTION.md)
+[音频来源与许可](assets/demo/ATTRIBUTION.md)
 
 ## 🛠️ 安装与下载
 

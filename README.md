@@ -10,64 +10,76 @@ Target-speaker ASR: given a mixture recording and a reference recording of the t
 
 ## 🎧 Three-speaker listening example
 
-A selected **Libri3Mix test / mix_both** recording with three speakers and noise. **WER is 0% for all three targets; SER is 0%.** Rechecked with the current `infer.py`.
+A selected noisy **Libri3Mix test / mix_both** example: **WER 0% for all three speakers; SER 0%.** **All reference/prediction texts describe the target speech in the mixture, not the enrollment recordings.**
 
 **Mixture filename:**
 
-`5639-40744-0019_4077-13751-0015_6930-81414-0004.wav`
+`2300-131720-0021_1580-141083-0033_3729-6852-0002.wav`
 
-**[▶️ Listen: mixture + three 4-second enrollments](https://yushiwang2025-fame-demo.static.hf.space/)** · 13.47 s
+[▶️ Listen to the mixture](https://yushiwang2025-fame-demo.static.hf.space/#mixture) · 10.95 s
 
-| Speaker | Original utterance | Enrollment | WER | Speaker error |
-| --- | ---: | --- | ---: | ---: |
-| 5639 | 12.06 s | [▶️ 4.00 s](https://yushiwang2025-fame-demo.static.hf.space/#speaker-5639) | 0% | 0 |
-| 4077 | 13.47 s | [▶️ 4.00 s](https://yushiwang2025-fame-demo.static.hf.space/#speaker-4077) | 0% | 0 |
-| 6930 | 9.56 s | [▶️ 4.00 s](https://yushiwang2025-fame-demo.static.hf.space/#speaker-6930) | 0% | 0 |
+[![Mixture spectrogram](assets/demo/mixture-spectrogram.png)](https://yushiwang2025-fame-demo.static.hf.space/#mixture)
 
-[![Mixture and three enrollment spectrograms](assets/demo/spectrograms.png)](https://yushiwang2025-fame-demo.static.hf.space/)
+**Speaker 2300** · Target utterance in mixture 10.95 s
+
+[▶️ Listen to 4 s enrollment (speaker reference only)](https://yushiwang2025-fame-demo.static.hf.space/#speaker-2300)
+
+[![Enrollment spectrogram · 2300](assets/demo/enroll-2300-spectrogram.png)](https://yushiwang2025-fame-demo.static.hf.space/#speaker-2300)
 
 <details>
-<summary>Speaker 5639 · Reference and prediction</summary>
+<summary>Target-speaker text in the mixture (not enrollment)</summary>
 
-**Reference**
+**Reference in the mixture**
 
-WHAT YOU HAD BEST DO MY CHILD IS TO KEEP IT AND PRAY TO IT THAT SINCE IT WAS A WITNESS TO YOUR UNDOING IT WILL DEIGN TO VINDICATE YOUR CAUSE BY ITS RIGHTEOUS JUDGMENT
+THE STREET CONDUCTORS WERE OF THE OVERHEAD POLE LINE CONSTRUCTION AND WERE INSTALLED BY THE CONSTRUCTION COMPANY THAT HAD BEEN ORGANIZED BY EDISON TO BUILD AND EQUIP CENTRAL STATIONS
 
-**Prediction**
+**Prediction from the mixture**
 
-What you had best do my child is to keep it and pray to it that since it was a witness to your undoing it will deign to vindicate your cause by its righteous judgment.
+The street conductors were of the overhead pole line construction and were installed by the construction company that had been organized by edison to build and equip central stations.
 
 </details>
 
+**Speaker 1580** · Target utterance in mixture 7.45 s
+
+[▶️ Listen to 4 s enrollment (speaker reference only)](https://yushiwang2025-fame-demo.static.hf.space/#speaker-1580)
+
+[![Enrollment spectrogram · 1580](assets/demo/enroll-1580-spectrogram.png)](https://yushiwang2025-fame-demo.static.hf.space/#speaker-1580)
+
 <details>
-<summary>Speaker 4077 · Reference and prediction</summary>
+<summary>Target-speaker text in the mixture (not enrollment)</summary>
 
-**Reference**
+**Reference in the mixture**
 
-A SMALL SETTLEMENT HAD BEEN FOUNDED BY MORMON FAMILIES ON SHOAL CREEK AND HERE ON THE THIRTIETH OF OCTOBER EIGHTEEN THIRTY EIGHT A COMPANY OF TWO HUNDRED AND FORTY FELL UPON THE HAPLESS SETTLERS AND BUTCHERED A SCORE
+I WAS HOPING THAT IF THE PAPER ON WHICH HE WROTE WAS THIN SOME TRACE OF IT MIGHT COME THROUGH UPON THIS POLISHED SURFACE NO I SEE NOTHING
 
-**Prediction**
+**Prediction from the mixture**
 
-A small settlement had been founded by mormon families on shoal creek and here on the thirtieth of october eighteen thirty eight a company of two hundred and forty fell upon the hapless settlers and butchered a score.
+I was hoping that if the paper on which he wrote was thin some trace of it might come through upon this polished surface no I see nothing.
 
 </details>
 
+**Speaker 3729** · Target utterance in mixture 8.78 s
+
+[▶️ Listen to 4 s enrollment (speaker reference only)](https://yushiwang2025-fame-demo.static.hf.space/#speaker-3729)
+
+[![Enrollment spectrogram · 3729](assets/demo/enroll-3729-spectrogram.png)](https://yushiwang2025-fame-demo.static.hf.space/#speaker-3729)
+
 <details>
-<summary>Speaker 6930 · Reference and prediction</summary>
+<summary>Target-speaker text in the mixture (not enrollment)</summary>
 
-**Reference**
+**Reference in the mixture**
 
-THE STORY OF ITS EVIL INFLUENCE CAME BACK TO ME AND IN MY BEWILDERED CONDITION I WONDERED WHETHER THERE WAS NOT SOME TRUTH IN WHAT HAD BEEN SAID
+IN ORDER TO PLEASE HER I SPOKE TO HER OF THE ABBE CONTI AND I HAD OCCASION TO QUOTE TWO LINES OF THAT PROFOUND WRITER
 
-**Prediction**
+**Prediction from the mixture**
 
-The story of its evil influence came back to me and in my bewildered condition I wondered whether there was not some truth in what had been said.
+In order to please her I spoke to her of the abbe conti and I had occasion to quote two lines of that profound writer.
 
 </details>
 
-All four spectrogram panels use the same seconds-per-pixel scale; enrollment plots end at 4 s and leave the rest blank. WER uses CHiME8 text normalization; SER means speaker error rate. Durations are original utterance lengths, excluding max-mode padding. Texts describe the mixture speech; each enrollment comes from a separate utterance.
+All spectrograms share the same seconds-per-pixel scale. Enrollment audio ends at 4 s; the rest is blank. SER means speaker error rate.
 
-[Audio sources and licenses](assets/demo/ATTRIBUTION.md)
+[Audio attribution](assets/demo/ATTRIBUTION.md)
 
 ## 🛠️ Setup and download
 

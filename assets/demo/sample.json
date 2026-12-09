@@ -1,102 +1,69 @@
 {
   "dataset": "Libri3Mix test / wav16k / max / mix_both",
-  "checkpoint": "checkpoint-111000",
-  "mixture_file": "5639-40744-0019_4077-13751-0015_6930-81414-0004.wav",
-  "mixture_seconds": 13.475,
+  "mixture_file": "2300-131720-0021_1580-141083-0033_3729-6852-0002.wav",
+  "mixture_seconds": 10.95,
   "sample_rate": 16000,
-  "selection": "All three historical WERs are zero and speaker assignments are strictly correct; maximize minimum original utterance duration among groups with >=4 s enrollment recordings.",
-  "normalizer": "chime8",
+  "speech_to_noise_db": 4.719098956220773,
   "speakers": [
     {
-      "id": "5639-40744-0019_4077-13751-0015_6930-81414-0004__spk_5639",
-      "speaker_id": "5639",
+      "id": "2300-131720-0021_1580-141083-0033_3729-6852-0002__spk_2300",
+      "speaker_id": "2300",
       "source_index": 1,
-      "utterance_id": "5639-40744-0019",
-      "utterance_seconds": 12.06,
-      "enrollment_utterance_id": "5639-40744-0000",
-      "enrollment_file": "enroll-5639.wav",
+      "utterance_id": "2300-131720-0021",
+      "utterance_seconds": 10.95,
+      "enrollment_utterance_id": "2300-131720-0000",
+      "enrollment_file": "enroll-2300.wav",
       "enrollment_seconds": 4.0,
-      "reference": "WHAT YOU HAD BEST DO MY CHILD IS TO KEEP IT AND PRAY TO IT THAT SINCE IT WAS A WITNESS TO YOUR UNDOING IT WILL DEIGN TO VINDICATE YOUR CAUSE BY ITS RIGHTEOUS JUDGMENT",
-      "historical_prediction": "What you had best do my child is to keep it and pray to it that since it was a witness to your undoing it will deign to vindicate your cause by its righteous judgment.",
-      "prediction": "What you had best do my child is to keep it and pray to it that since it was a witness to your undoing it will deign to vindicate your cause by its righteous judgment.",
+      "reference": "THE STREET CONDUCTORS WERE OF THE OVERHEAD POLE LINE CONSTRUCTION AND WERE INSTALLED BY THE CONSTRUCTION COMPANY THAT HAD BEEN ORGANIZED BY EDISON TO BUILD AND EQUIP CENTRAL STATIONS",
+      "prediction": "The street conductors were of the overhead pole line construction and were installed by the construction company that had been organized by edison to build and equip central stations.",
       "wer_percent": 0.0,
-      "speaker_error": false,
-      "reference_words": 35,
-      "predicted_speakers": [
-        "5639"
-      ]
+      "speaker_error": false
     },
     {
-      "id": "5639-40744-0019_4077-13751-0015_6930-81414-0004__spk_4077",
-      "speaker_id": "4077",
+      "id": "2300-131720-0021_1580-141083-0033_3729-6852-0002__spk_1580",
+      "speaker_id": "1580",
       "source_index": 2,
-      "utterance_id": "4077-13751-0015",
-      "utterance_seconds": 13.475,
-      "enrollment_utterance_id": "4077-13751-0000",
-      "enrollment_file": "enroll-4077.wav",
+      "utterance_id": "1580-141083-0033",
+      "utterance_seconds": 7.45,
+      "enrollment_utterance_id": "1580-141083-0000",
+      "enrollment_file": "enroll-1580.wav",
       "enrollment_seconds": 4.0,
-      "reference": "A SMALL SETTLEMENT HAD BEEN FOUNDED BY MORMON FAMILIES ON SHOAL CREEK AND HERE ON THE THIRTIETH OF OCTOBER EIGHTEEN THIRTY EIGHT A COMPANY OF TWO HUNDRED AND FORTY FELL UPON THE HAPLESS SETTLERS AND BUTCHERED A SCORE",
-      "historical_prediction": "A small settlement had been founded by mormon families on shoal creek and here on the thirtieth of october eighteen thirty eight a company of two hundred and forty fell upon the hapless settlers and butchered a score.",
-      "prediction": "A small settlement had been founded by mormon families on shoal creek and here on the thirtieth of october eighteen thirty eight a company of two hundred and forty fell upon the hapless settlers and butchered a score.",
+      "reference": "I WAS HOPING THAT IF THE PAPER ON WHICH HE WROTE WAS THIN SOME TRACE OF IT MIGHT COME THROUGH UPON THIS POLISHED SURFACE NO I SEE NOTHING",
+      "prediction": "I was hoping that if the paper on which he wrote was thin some trace of it might come through upon this polished surface no I see nothing.",
       "wer_percent": 0.0,
-      "speaker_error": false,
-      "reference_words": 38,
-      "predicted_speakers": [
-        "4077"
-      ]
+      "speaker_error": false
     },
     {
-      "id": "5639-40744-0019_4077-13751-0015_6930-81414-0004__spk_6930",
-      "speaker_id": "6930",
+      "id": "2300-131720-0021_1580-141083-0033_3729-6852-0002__spk_3729",
+      "speaker_id": "3729",
       "source_index": 3,
-      "utterance_id": "6930-81414-0004",
-      "utterance_seconds": 9.56,
-      "enrollment_utterance_id": "6930-81414-0000",
-      "enrollment_file": "enroll-6930.wav",
+      "utterance_id": "3729-6852-0002",
+      "utterance_seconds": 8.78,
+      "enrollment_utterance_id": "3729-6852-0000",
+      "enrollment_file": "enroll-3729.wav",
       "enrollment_seconds": 4.0,
-      "reference": "THE STORY OF ITS EVIL INFLUENCE CAME BACK TO ME AND IN MY BEWILDERED CONDITION I WONDERED WHETHER THERE WAS NOT SOME TRUTH IN WHAT HAD BEEN SAID",
-      "historical_prediction": "The story of its evil influence came back to me and in my bewildered condition I wondered whether there was not some truth in what had been said.",
-      "prediction": "The story of its evil influence came back to me and in my bewildered condition I wondered whether there was not some truth in what had been said.",
+      "reference": "IN ORDER TO PLEASE HER I SPOKE TO HER OF THE ABBE CONTI AND I HAD OCCASION TO QUOTE TWO LINES OF THAT PROFOUND WRITER",
+      "prediction": "In order to please her I spoke to her of the abbe conti and I had occasion to quote two lines of that profound writer.",
       "wer_percent": 0.0,
-      "speaker_error": false,
-      "reference_words": 28,
-      "predicted_speakers": [
-        "6930"
-      ]
+      "speaker_error": false
     }
   ],
-  "sources": {
-    "LibriMix": "https://github.com/JorisCos/LibriMix",
-    "LibriSpeech": "https://www.openslr.org/12/",
-    "WHAM": "https://wham.whisper.ai/"
-  },
-  "audio_licenses": {
-    "enrollments": "CC-BY-4.0",
-    "mixture": "LibriSpeech (CC-BY-4.0) + WHAM! noise (CC-BY-NC-4.0); noncommercial use"
-  },
-  "sha256": {
-    "enroll-5639.wav": "2314af527e0038636582af99544dfc2aa760bde3cb60d7e3e63f921790055983",
-    "5639-40744-0019_4077-13751-0015_6930-81414-0004.wav": "931862b27e46ded07c6e9477865500602c78bcfb171ce47f0b0031ca7e091a92",
-    "enroll-4077.wav": "864971323bd3fd5137dbf4c0fe87b763bd2b926bac5d3376c084f752b784d626",
-    "enroll-6930.wav": "daf2234f45b3e48524d20dd397a5e24e466d95720884674132e1c1310c430932"
-  },
-  "wer_percent": 0.0,
-  "speaker_error_rate_percent": 0.0,
-  "fresh_inference": {
-    "runner": "infer.py",
-    "batch_size": 3,
-    "all_predictions_match_historical": true,
-    "all_stopped_on_eos": true,
-    "normalizer": "chime8",
-    "speaker_decision": "target WER strictly below all interferer WERs; ties count as errors"
-  },
+  "normalizer": "chime8",
   "spectrogram": {
     "shared_time_axis_seconds": [
       0,
-      13.475
+      10.95
     ],
     "enrollment_audio_ends_at_seconds": 4,
     "blank_region_after_enrollment_is_not_audio": true,
     "power_db_reference": "per recording peak"
-  }
+  },
+  "sha256": {
+    "enroll-1580.wav": "4e79a06998c48ba9f5a8dd3e870694f35aa79ae40820839856093ead2210fef2",
+    "enroll-2300.wav": "0be3f1ea5d9efc580569cc0eb23b9bfe515f9d28e7fa79bd8c0c501372d3bbd2",
+    "2300-131720-0021_1580-141083-0033_3729-6852-0002.wav": "b5572c8fcf47bc2e01cc269ed005525d3d94e27c3c528587f7e91b1dfe38cd2e",
+    "enroll-3729.wav": "58258f6c173f3d990a05edb3c4c1fcf4fa0d23b5159cfacf55fecc272358f827"
+  },
+  "wer_percent": 0.0,
+  "speaker_error_rate_percent": 0.0
 }
