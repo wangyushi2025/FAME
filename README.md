@@ -21,18 +21,26 @@ The package pins `qwen-asr==0.0.6` and `transformers==4.57.6` to preserve the ex
 
 ## Get the weights
 
-The downloadable release bundle is named `FAME-checkpoint-111000`; extract it into `checkpoints/FAME-checkpoint-111000/`. Code and weights are distributed separately. The public download location is pending publication; the local release includes the complete bundle. Do not place training checkpoints in Git history.
-
-The bundle contains the complete fine-tuned WavLM encoder, projector, tokenizer/processor, waveform preprocessor, and configuration. It downloads the frozen Qwen base from `Qwen/Qwen3-ASR-1.7B`, pinned to revision `7278e1e70fe206f11671096ffdd38061171dd6e5`. Original WavLM weights and training datasets are **not** needed for inference.
+The complete offline archive is named `FAME-offline-checkpoint-111000.tar.gz`. Extract it once; it contains the WavLM encoder, projector, Qwen text decoder/output head, processor/configuration files, and the required FAME runtime code. The public download location is pending publication. Python/CUDA dependencies must be installed beforehand; no model download or Git clone is needed on the offline machine.
 
 ```bash
-python scripts/verify_bundle.py checkpoints/FAME-checkpoint-111000
+tar -xzf FAME-offline-checkpoint-111000.tar.gz
+python FAME-offline-checkpoint-111000/run_infer.py \
+  --audio mixture.wav --enrollment speaker.wav
+```
+
+The archive preserves the original FP32 WavLM/projector and BF16 Qwen tensors. It removes only the unused Qwen audio tower, redundant processor assets and non-inference files. It does not quantize weights or tie the independent output head to input embeddings. Qwen's original decoder/generation methods are retained. See [offline instructions](docs/OFFLINE.md).
+
+If you installed the package, the normal API and CLI also discover the bundled Qwen directory automatically. The earlier adapter-only `FAME-checkpoint-111000` format remains supported; that format downloads the pinned Qwen base unless a local override is supplied. Both formats originate from `Qwen/Qwen3-ASR-1.7B`, revision `7278e1e70fe206f11671096ffdd38061171dd6e5`.
+
+```bash
+python scripts/verify_bundle.py checkpoints/FAME-offline-checkpoint-111000
 ```
 
 ## Transcribe one recording
 
 ```bash
-fame --model checkpoints/FAME-checkpoint-111000 \
+fame --model checkpoints/FAME-offline-checkpoint-111000 \
   --audio /path/to/mixture.wav \
   --enrollment /path/to/speaker.wav \
   --device cuda:0
@@ -40,7 +48,7 @@ fame --model checkpoints/FAME-checkpoint-111000 \
 
 Audio is downmixed by averaging channels and resampled to 16 kHz. Enrollment uses the first four seconds, or is padded with zeros on the right if shorter. Mixture and prepared enrollment are independently normalized using the saved WavLM feature extractor **before batch padding**. A clean enrollment recording containing only the target speaker is preferable.
 
-For an offline run, download the pinned Qwen base beforehand and pass `--base-model /path/to/Qwen3-ASR-1.7B --local-files-only`. An explicit base override is your responsibility to keep compatible with the pinned model. CPU inference requires `--device cpu --dtype float32` and is much slower.
+The full archive loads Qwen locally without `--base-model`. Pass `--local-files-only` to enforce offline resolution. For legacy adapter bundles, supply `--base-model /path/to/Qwen3-ASR-1.7B --local-files-only`. An explicit base override must match the bundled model format; the compact full format requires its decoder-only layout. CPU inference requires `--device cpu --dtype float32` and is much slower.
 
 ## Python API
 
@@ -48,7 +56,7 @@ For an offline run, download the pinned Qwen base beforehand and pass `--base-mo
 from target_speaker_asr import TargetSpeakerASR
 
 model = TargetSpeakerASR.from_pretrained(
-    "checkpoints/FAME-checkpoint-111000", device="cuda:0"
+    "checkpoints/FAME-offline-checkpoint-111000", device="cuda:0"
 )
 text = model.transcribe(audio="mixture.wav", enrollment="speaker.wav")
 print(text)
@@ -73,7 +81,7 @@ Create a JSONL manifest. Audio paths are relative to the manifest file or absolu
 ```
 
 ```bash
-fame --model checkpoints/FAME-checkpoint-111000 \
+fame --model checkpoints/FAME-offline-checkpoint-111000 \
   --manifest examples/batch.jsonl --batch-size 2 --output results/predictions.jsonl
 ```
 
@@ -88,13 +96,15 @@ To build a two-speaker example from a local **LibriSpeech test-clean** copy:
 ```bash
 python scripts/prepare_librispeech_demo.py \
   --librispeech /path/to/LibriSpeech/test-clean --output examples/demo
-fame --model checkpoints/FAME-checkpoint-111000 \
+fame --model checkpoints/FAME-offline-checkpoint-111000 \
   --manifest examples/demo/batch.jsonl --batch-size 2
 ```
 
 The script creates a deterministic RMS-balanced mixture and two separate enrollment files, with source utterance IDs. Audio is generated locally and is not bundled with the code. See [examples](examples/README.md).
 
-## Export an original checkpoint
+## Build a precision-preserving offline archive
+
+First export the original adapter weights:
 
 ```bash
 python scripts/export_checkpoint.py \
@@ -103,7 +113,17 @@ python scripts/export_checkpoint.py \
   --output checkpoints/FAME-checkpoint-111000
 ```
 
-The export requires only the original WavLM preprocessor configuration, not its weights. It removes optimizer/scheduler/RNG state, converts tensors losslessly to safetensors, checks every tensor after conversion, and emits file checksums. It copies the checkpoint's Qwen processor and keeps the **WavLM waveform preprocessor separate**. See [model card](docs/MODEL_CARD.md) for release contents and licenses.
+Then assemble the compact complete bundle from the pinned local Qwen source:
+
+```bash
+python scripts/build_offline_bundle.py \
+  --bundle checkpoints/FAME-checkpoint-111000 \
+  --base-model-dir /path/to/Qwen3-ASR-1.7B \
+  --output checkpoints/FAME-offline-checkpoint-111000
+tar -czf FAME-offline-checkpoint-111000.tar.gz -C checkpoints FAME-offline-checkpoint-111000
+```
+
+The exporter checks every retained Qwen tensor bitwise, preserves encoder/projector file hashes, and writes a checksum manifest. It rejects unknown Qwen tensor groups rather than silently discarding them. Source Qwen shards must match the validated base hashes. The offline archive includes only executable FAME modules, not export tools, tests, cached downloads, training state or datasets.
 
 ## Evaluation
 
@@ -123,6 +143,6 @@ These are historical experiment results, not a fresh full evaluation of this rel
 
 ## License and attribution
 
-Code is Apache-2.0. The fine-tuned encoder is derived from `microsoft/wavlm-large`; its model card links to CC BY-SA 3.0, so encoder weights are distributed under that license with attribution. The projector uses Apache-2.0. The Qwen base is downloaded separately under its upstream Apache-2.0 license. The code license does not replace model or dataset licenses. See [third-party notices](THIRD_PARTY_NOTICES.md).
+Code is Apache-2.0. The fine-tuned encoder is derived from `microsoft/wavlm-large`; its model card links to CC BY-SA 3.0, so encoder weights are distributed under that license with attribution. The projector uses Apache-2.0. The retained Qwen text weights and assets use their upstream Apache-2.0 license; the full archive redistributes them with attribution. The code license does not replace model or dataset licenses. See [third-party notices](THIRD_PARTY_NOTICES.md).
 
 FAME is a research inference release. Training code, training audio, private meeting recordings, experiment logs, and optimizer states are not included.

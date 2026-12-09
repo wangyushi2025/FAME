@@ -4,13 +4,15 @@ The intended code repository is `wangyushi2025/FAME`. The local Git repository i
 
 ## Code
 
-Create an empty repository under the intended GitHub account, then push `main`. Do not initialize the remote with a separate README or license; the prepared commit contains both. The source archive can also be extracted into a new checkout. Once the repository exists, connected GitHub tools can upload the prepared code if shell authentication is unavailable.
+The code is published to https://github.com/wangyushi2025/FAME. Upload validated updates to `main`, check GitHub Actions, and tag the published code version used by the offline bundle.
 
-## Weights
+## Complete offline weights
 
-Attach the `FAME-checkpoint-111000` archive to the v0.1.0 GitHub Release, alongside the release checksum file. Alternatively upload the extracted bundle directory to a Hugging Face model repository and provide that ID to the API. Keep both model component licenses and the model card. There is no single blanket model license; do not label the whole bundle Apache-2.0.
+Publish the single `FAME-offline-checkpoint-111000.tar.gz` archive and its SHA-256 checksum through a host that supports the complete file size, such as a Hugging Face model repository. Link to that single archive from the GitHub Release and README. Do not split the archive when promising a single download. The full archive exceeds GitHub Release's per-file limit of 2 GiB: https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases#storage-and-bandwidth-quotas.
 
-Update the code README's weight-download section with the actual published asset URL or Hub ID and its SHA-256. The model card also links back to the code repository. Tag the exact published code commit `v0.1.0` after any URL changes.
+The archive includes only inference assets: unchanged-precision WavLM/projector, Qwen text decoder and output head, one processor, configurations, runtime, launcher and necessary license/attribution documents. The Qwen audio tower and training/export/test files are omitted. Its Python/CUDA dependencies must be installed before offline use; this is not a platform-specific environment image.
+
+Keep component licenses and attribution. The encoder uses CC BY-SA 3.0; Qwen, projector and code use Apache-2.0. Do not label the entire model bundle Apache-2.0. Update the README with the final hosted URL and checksum after upload.
 
 ## Validation scope
 

@@ -21,11 +21,11 @@ Offline enrollment-conditioned target-speaker speech recognition. Inputs are a s
 
 Fine-tuned WavLM-Large (24 layers, 1024 hidden units), a frozen layer-normalization / frame-stack / linear-GELU-linear projector with stack factor 4, and the frozen Qwen3-ASR-1.7B text decoder. Enrollment features are prepended before WavLM transformer attention, then removed from the output. Mixture and enrollment convolutional and positional encodings are computed independently. Qwen's original audio tower is not used.
 
-The bundle contains `encoder.safetensors`, `projector.safetensors`, WavLM/projector configurations, checkpoint Qwen processor, WavLM waveform preprocessor, `model_config.json`, and SHA-256 checksums. It excludes training state and frozen Qwen weights. The latter are fetched separately from `Qwen/Qwen3-ASR-1.7B` at revision `7278e1e70fe206f11671096ffdd38061171dd6e5`.
+The bundle contains `encoder.safetensors`, `projector.safetensors`, WavLM/projector configurations, checkpoint Qwen processor, WavLM waveform preprocessor, `model_config.json`, and SHA-256 checksums. The complete offline format additionally contains the original-precision Qwen text decoder/output head and executable runtime. It omits the unused Qwen audio tower and redundant processor assets. The legacy adapter format excludes Qwen weights and fetches them separately from `Qwen/Qwen3-ASR-1.7B` at revision `7278e1e70fe206f11671096ffdd38061171dd6e5`.
 
 ## Use
 
-Install the [FAME inference code](https://github.com/wangyushi2025/FAME), then pass this bundle's local directory or Hugging Face repository ID to `TargetSpeakerASR.from_pretrained`. See the code README for CLI and Python examples. The release is a custom inference bundle, not a standard `AutoModel.from_pretrained` export.
+Install the [FAME inference code](https://github.com/wangyushi2025/FAME), then pass this bundle's local directory or Hugging Face repository ID to `TargetSpeakerASR.from_pretrained`. The complete archive also includes `run_infer.py` and its runtime, so it can run with preinstalled Python dependencies without a Git clone or model downloads. See the code README for CLI and Python examples. The release is a custom inference bundle, not a standard `AutoModel.from_pretrained` export.
 
 Audio is averaged to mono and resampled to 16 kHz. Enrollment is truncated to its first four seconds or padded on the right, then independently normalized, just as mixture audio is normalized. Padding to a batch happens afterward. All 64,000 prepared enrollment samples are marked valid, matching the existing experiment even for short references.
 
@@ -47,6 +47,6 @@ This bundle has component-specific licenses, not one blanket license:
 
 - Fine-tuned WavLM encoder: **CC BY-SA 3.0**, following the license linked by the [upstream model card](https://huggingface.co/microsoft/wavlm-large). Modified for enrollment-prefix conditioning and fine-tuned for target-speaker ASR. See `LICENSE-ENCODER.txt` and third-party attribution.
 - Projector and FAME inference code: **Apache-2.0**.
-- Copied Qwen tokenizer/processor assets and separately downloaded Qwen base: upstream **Apache-2.0**.
+- Copied Qwen tokenizer/processor assets and retained Qwen text weights: upstream **Apache-2.0**.
 
 Code license text is `LICENSE-CODE.txt` in the exported bundle. No training or example audio is included in the model bundle. Retain attribution and applicable component licenses when redistributing.

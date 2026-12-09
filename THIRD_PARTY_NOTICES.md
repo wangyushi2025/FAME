@@ -12,7 +12,7 @@ The vendored WavLM implementation in `src/target_speaker_asr/wavlm/model.py` and
 
 ## Qwen3-ASR
 
-[Qwen/Qwen3-ASR-1.7B](https://huggingface.co/Qwen/Qwen3-ASR-1.7B) and [qwen-asr](https://github.com/QwenLM/Qwen3-ASR), copyright the Alibaba Qwen team, are Apache-2.0. The frozen base weights are downloaded separately. Tokenizer, chat template, and processor assets are copied from the checkpoint for inference compatibility. Their upstream Apache-2.0 license applies. The experimental Qwen checkout was commit `c17a131fe028b2e428b6e80a33d30bb4fa57b8df`, package version 0.0.6.
+[Qwen/Qwen3-ASR-1.7B](https://huggingface.co/Qwen/Qwen3-ASR-1.7B) and [qwen-asr](https://github.com/QwenLM/Qwen3-ASR), copyright the Alibaba Qwen team, are Apache-2.0. The full offline bundle redistributes the unchanged-precision Qwen text decoder/output-head tensors and omits the unused audio tower; legacy adapter bundles download the base separately. Tokenizer, chat template, and processor assets are copied from the checkpoint for inference compatibility. Their upstream Apache-2.0 license applies. `qwen_decoder.py` adapts the upstream constructor to omit the unused audio tower and inherits the upstream forward/generation implementation without rewriting it. The experimental Qwen checkout was commit `c17a131fe028b2e428b6e80a33d30bb4fa57b8df`, package version 0.0.6.
 
 ## Data
 

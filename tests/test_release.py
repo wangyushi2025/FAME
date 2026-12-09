@@ -2,13 +2,14 @@
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 import numpy as np
 import soundfile as sf
 
 from target_speaker_asr.audio import load_audio, prepare_item, ENROLLMENT_SAMPLES
-from target_speaker_asr.bundle import sha256, verify_bundle
+from target_speaker_asr.bundle import sha256, verify_bundle, resolve_base_model
 from target_speaker_asr.cli import read_manifest
 from target_speaker_asr.generation import generation_budget
 
@@ -81,7 +82,7 @@ class BundleTests(unittest.TestCase):
             for name in names:
                 path = root / name
                 path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text("original")
+                path.write_text("{}" if name == "model_config.json" else "original")
             checksums = {name: sha256(root / name) for name in names}
             (root / "checksums.json").write_text(json.dumps(checksums))
             self.assertEqual(verify_bundle(root), len(names))
@@ -93,6 +94,52 @@ class BundleTests(unittest.TestCase):
             (root / "checksums.json").write_text(json.dumps(checksums))
             with self.assertRaisesRegex(ValueError, "Invalid bundle member"):
                 verify_bundle(root)
+
+
+class OfflineBaseTests(unittest.TestCase):
+    def test_decoder_constructor_never_instantiates_audio_encoder(self):
+        import torch
+        from qwen_asr.core.transformers_backend.configuration_qwen3_asr import Qwen3ASRThinkerConfig
+        from target_speaker_asr.qwen_decoder import QwenTextDecoder
+        config = Qwen3ASRThinkerConfig(text_config={
+            "vocab_size": 32, "hidden_size": 16, "intermediate_size": 32,
+            "num_hidden_layers": 1, "num_attention_heads": 2, "num_key_value_heads": 1,
+            "head_dim": 8, "rope_scaling": {"rope_type": "default", "mrope_section": [1, 1, 2]},
+        })
+        with patch("qwen_asr.core.transformers_backend.modeling_qwen3_asr.Qwen3ASRAudioEncoder._from_config",
+                   side_effect=AssertionError("Unused audio encoder was instantiated")):
+            model = QwenTextDecoder(config)
+        self.assertIsInstance(model.audio_tower, torch.nn.Identity)
+        self.assertFalse(any(name.startswith("audio_tower.") for name in model.state_dict()))
+        self.assertIsNot(model.model.embed_tokens.weight, model.lm_head.weight)
+
+    def test_embedded_base_does_not_call_hub_or_depend_on_working_directory(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            embedded = root / "qwen3-asr"
+            embedded.mkdir()
+            with patch("target_speaker_asr.bundle.resolve_bundle", side_effect=AssertionError("Hub fallback")):
+                self.assertEqual(resolve_base_model(root, {"base_model_subdir": "qwen3-asr"}), embedded)
+
+    def test_missing_embedded_base_and_path_escape_are_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with patch("target_speaker_asr.bundle.resolve_bundle", side_effect=AssertionError("Hub fallback")):
+                with self.assertRaises(FileNotFoundError):
+                    resolve_base_model(directory, {"base_model_subdir": "missing"})
+                for name in ["", "..", "/tmp", "../outside"]:
+                    with self.assertRaises(ValueError):
+                        resolve_base_model(directory, {"base_model_subdir": name})
+
+    def test_explicit_override_and_legacy_bundle(self):
+        config = {"base_model": "Qwen/base", "base_revision": "pinned", "base_model_subdir": "qwen3-asr"}
+        with patch("target_speaker_asr.bundle.resolve_bundle", return_value=Path("override")) as resolver:
+            result = resolve_base_model("unused", config, base_model="my/base", base_revision="custom", local_files_only=True)
+            self.assertEqual(result, Path("override"))
+            resolver.assert_called_once_with("my/base", "custom", True)
+        del config["base_model_subdir"]
+        with patch("target_speaker_asr.bundle.resolve_bundle", return_value=Path("legacy")) as resolver:
+            self.assertEqual(resolve_base_model("unused", config), Path("legacy"))
+            resolver.assert_called_once_with("Qwen/base", "pinned", False)
 
 
 class GenerationTests(unittest.TestCase):

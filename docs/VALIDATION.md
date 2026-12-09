@@ -40,3 +40,11 @@ For the four-query equivalence subset at batch size 2, the warm public API took 
 ## Not validated here
 
 No full rerun of the 43,100-sample benchmark, hosted model download, GitHub publication, streaming, long-recording segmentation, non-English recognition or absent-speaker behavior was performed. Public asset download URLs remain to be filled in after publication.
+
+## Compact offline bundle (code 0.1.1)
+
+The complete offline format removes Qwen's unused audio tower (317,477,504 BF16 parameters / 634,955,008 bytes), retains all 311 text-decoder/output-head tensors bitwise, and preserves encoder/projector files byte-for-byte. It stores FP32 WavLM/projector and BF16 Qwen as before; no quantization or embedding/output-head tying is performed. One minimal fast-tokenizer processor replaces duplicated assets. The package contains only runtime modules, model files/configurations, launcher, checksum manifest and necessary notices.
+
+With an empty Hugging Face cache, Hub snapshot resolution disabled, and Internet socket/DNS calls blocked, the compact loader produced exactly the same preprocessing tensors, projected features and generated tokens as the original bundle on four unique queries (five executions, batch indices `[0,2]`, `[1,3]`, `[0]`). This covers mixed durations, clean/noisy two-/three-speaker recordings and both batch/single-query generation. No network connections were attempted. The unused audio tower is not instantiated in memory. Results are in `offline_validation.json`.
+
+Eleven CPU unit tests pass, including embedded-path resolution, rejection of missing or escaping local bases, legacy-format compatibility, explicit overrides, and a constructor check that forbids instantiating Qwen's original audio encoder. The full archive contains model/runtime files rather than platform-specific Python/CUDA dependencies; dependencies must already be installed.

@@ -11,7 +11,7 @@ from safetensors.torch import load_file
 from transformers import Wav2Vec2FeatureExtractor
 
 from .audio import SAMPLE_RATE, prepare_item
-from .bundle import resolve_bundle, verify_bundle
+from .bundle import resolve_bundle, resolve_base_model, verify_bundle
 from .generation import generation_budget
 from .modeling import (AudioTextCollator, FrameStackProjector, ProjectorConfig,
                        TargetSpeakerWavLMASR, disable_wavlm_augmentation)
@@ -69,15 +69,22 @@ class TargetSpeakerASR:
         config = json.loads((directory / "model_config.json").read_text())
         if config.get("format_version") != 1:
             raise ValueError("Unsupported FAME bundle version")
-        base_id = base_model or config["base_model"]
-        pinned_revision = base_revision or (config["base_revision"] if base_model is None else None)
-        base_path = resolve_bundle(base_id, pinned_revision, local_files_only)
-        from qwen_asr import Qwen3ASRModel
-        wrapper = Qwen3ASRModel.from_pretrained(
-            str(base_path), dtype=dtype, device_map=None, attn_implementation="sdpa")
-        processor = type(wrapper.processor).from_pretrained(
+        base_path = resolve_base_model(directory, config, base_model=base_model,
+                                       base_revision=base_revision, local_files_only=local_files_only)
+        from qwen_asr.core.transformers_backend import Qwen3ASRProcessor
+        if config.get("base_model_format") == "text_decoder":
+            from .qwen_decoder import load_text_decoder
+            thinker, generation = load_text_decoder(base_path, dtype)
+        else:
+            from qwen_asr import Qwen3ASRModel
+            wrapper = Qwen3ASRModel.from_pretrained(
+                str(base_path), dtype=dtype, device_map=None, attn_implementation="sdpa",
+                local_files_only=True)
+            thinker = wrapper.model.thinker
+            thinker.audio_tower = torch.nn.Identity()
+            generation = wrapper.model.generation_config
+        processor = Qwen3ASRProcessor.from_pretrained(
             str(directory / "processor"), local_files_only=True, fix_mistral_regex=True)
-        generation = wrapper.model.generation_config
         eos = generation.eos_token_id
         pad = generation.pad_token_id
         if eos is None:
@@ -86,8 +93,6 @@ class TargetSpeakerASR:
             pad = processor.tokenizer.pad_token_id
         if eos is None or pad is None:
             raise ValueError("Qwen base must define EOS and padding IDs")
-        thinker = wrapper.model.thinker
-        thinker.audio_tower = torch.nn.Identity()
         wavlm = WavLMPrefixModel(WavLMConfig.from_json_file(str(directory / "wavlm_config.json"))).float()
         wavlm.load_state_dict(load_file(str(directory / "encoder.safetensors")), strict=True)
         disable_wavlm_augmentation(wavlm)

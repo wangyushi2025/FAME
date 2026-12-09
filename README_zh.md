@@ -14,19 +14,25 @@ cd FAME
 python -m pip install .
 ```
 
-将权重包解压至 `checkpoints/FAME-checkpoint-111000/`，运行：
+将完整离线权重包解压至 `checkpoints/FAME-offline-checkpoint-111000/`，运行：
 
 ```bash
-fame --model checkpoints/FAME-checkpoint-111000 \
+fame --model checkpoints/FAME-offline-checkpoint-111000 \
   --audio mixture.wav --enrollment speaker.wav --device cuda:0
 ```
 
-首次加载会下载固定版本的 `Qwen/Qwen3-ASR-1.7B`。若已有对应基础模型，添加 `--base-model /path/to/Qwen3-ASR-1.7B --local-files-only`，即可离线推理。不再需要原始 WavLM 权重。
+完整离线包已经包含 Qwen 文本解码器和独立输出层，不需要首次运行时下载基础模型，也不需要原始 WavLM 权重。包内还提供 `run_infer.py` 和推理代码，可在准备好 Python/CUDA 依赖后直接运行：
+
+```bash
+python FAME-offline-checkpoint-111000/run_infer.py --audio mixture.wav --enrollment speaker.wav
+```
+
+WavLM/projector 保留 FP32，Qwen 保留 BF16，未做量化或降精度。已去除未使用的 Qwen 音频编码器、重复的 tokenizer 文件，以及训练状态、日志、缓存和打包工具。必要配置及许可文件保留。详见 [离线运行说明](docs/OFFLINE.md)。
 
 ```python
 from target_speaker_asr import TargetSpeakerASR
 
-model = TargetSpeakerASR.from_pretrained("checkpoints/FAME-checkpoint-111000")
+model = TargetSpeakerASR.from_pretrained("checkpoints/FAME-offline-checkpoint-111000")
 print(model.transcribe(audio="mixture.wav", enrollment="speaker.wav"))
 ```
 
