@@ -33,7 +33,7 @@ print(text)
 
 WavLM/projector 保留 FP32，Qwen 保留 BF16。使用 `dtype="auto"` 和 `.to(device)` 可保留组件精度，不要对整个模型执行 `.bfloat16()`。已删除未使用的 Qwen 音频编码器、重复资源及训练文件。音频仍按原版进行 16 kHz 转换、4 秒参考语音处理和分别归一化。
 
-安装本项目时执行 `python -m pip install .`。便利接口 `TargetSpeakerASR.from_pretrained(...)` 和 `fame --model ...` 也支持新目录，要求 FAME 0.2.0 或更新版本；旧组件包仍兼容。完整使用方法、导出命令与依赖版本见 [English README](README.md) 和 [模型说明](docs/HF_MODEL.md)。公开权重下载地址待托管完成后补充。
+安装本项目时执行 `python -m pip install .`。便利接口 `TargetSpeakerASR.from_pretrained(...)` 和 `fame --model ...` 也支持新目录，要求 FAME 0.2.0 或更新版本；旧组件包仍兼容。完整使用方法、导出命令与依赖版本见 [English README](README.md) 和 [模型说明](docs/HF_MODEL.md)。模型已托管于 [YushiWang2025/FAME](https://huggingface.co/YushiWang2025/FAME)。可下载[完整离线压缩包](https://huggingface.co/YushiWang2025/FAME/resolve/main/releases/FAME-checkpoint-111000-hf.tar.gz?download=true)和[校验文件](https://huggingface.co/YushiWang2025/FAME/resolve/main/releases/FAME-checkpoint-111000-hf.sha256?download=true)。若通过 `hf download` 下载标准模型目录，请使用 `--exclude 'releases/*'`，避免额外下载包含相同权重的压缩包。
 
 ## 验证与限制
 

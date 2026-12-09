@@ -15,6 +15,20 @@ base_model:
 
 A complete audio-language model for enrollment-conditioned target-speaker speech recognition. The directory contains one model configuration, one weight index with all components, one processor, and local custom model code. No external base-model download is required. Python dependencies must already be installed before offline use.
 
+## Download
+
+Model repository: [YushiWang2025/FAME](https://huggingface.co/YushiWang2025/FAME). Source code and validation: [wangyushi2025/FAME](https://github.com/wangyushi2025/FAME).
+
+For a single download, get the [complete offline archive](https://huggingface.co/YushiWang2025/FAME/resolve/main/releases/FAME-checkpoint-111000-hf.tar.gz?download=true) and its [SHA-256 checksum](https://huggingface.co/YushiWang2025/FAME/resolve/main/releases/FAME-checkpoint-111000-hf.sha256?download=true). Extract the archive, install the Python dependencies if needed, and use `run_infer.py` without fetching any external model.
+
+For standard Hub loading, pass `YushiWang2025/FAME` to `AutoModel` and `AutoProcessor` with `trust_remote_code=True`; omit `local_files_only` on the initial online download. Alternatively, download the complete standard directory for offline use:
+
+```bash
+hf download YushiWang2025/FAME --local-dir FAME-checkpoint-111000-hf --exclude 'releases/*'
+```
+
+The `releases/` folder contains an alternative archive of the same model, not additional model parameters. Standard Auto loaders fetch only required model files; the current FAME convenience API also excludes release archives.
+
 ## Transformers interface
 
 Use Python 3.12, PyTorch 2.6, qwen-asr 0.0.6 and Transformers 4.57.6. The FAME repository's package installer resolves these dependencies. The custom code depends on `qwen-asr` for its original Qwen text/generation implementation.

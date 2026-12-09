@@ -9,7 +9,7 @@ import numpy as np
 import soundfile as sf
 
 from target_speaker_asr.audio import load_audio, prepare_item, ENROLLMENT_SAMPLES
-from target_speaker_asr.bundle import sha256, verify_bundle, resolve_base_model
+from target_speaker_asr.bundle import sha256, verify_bundle, resolve_base_model, resolve_bundle
 from target_speaker_asr.cli import read_manifest
 from target_speaker_asr.generation import generation_budget
 
@@ -97,6 +97,11 @@ class BundleTests(unittest.TestCase):
 
 
 class OfflineBaseTests(unittest.TestCase):
+    def test_hub_model_download_skips_duplicate_release_archives(self):
+        with patch("huggingface_hub.snapshot_download", return_value="/tmp/fame-snapshot") as download:
+            self.assertEqual(resolve_bundle("YushiWang2025/FAME"), Path("/tmp/fame-snapshot"))
+            self.assertEqual(download.call_args.kwargs["ignore_patterns"], ["releases/*"])
+
     def test_decoder_constructor_never_instantiates_audio_encoder(self):
         import torch
         from qwen_asr.core.transformers_backend.configuration_qwen3_asr import Qwen3ASRThinkerConfig

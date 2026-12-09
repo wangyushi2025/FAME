@@ -21,7 +21,7 @@ The package pins `qwen-asr==0.0.6` and `transformers==4.57.6` to preserve the ex
 
 ## Model directory
 
-The primary release is `FAME-checkpoint-111000-hf.tar.gz`, a complete Transformers custom-model directory. Extract it once; no external Qwen/WavLM model download is required. Install Python/CUDA dependencies before offline use. Public weight hosting is still pending.
+The primary release is `FAME-checkpoint-111000-hf.tar.gz`, a complete Transformers custom-model directory. Extract it once; no external Qwen/WavLM model download is required. Install Python/CUDA dependencies before offline use. Weights are hosted at [YushiWang2025/FAME](https://huggingface.co/YushiWang2025/FAME).
 
 ```text
 FAME-checkpoint-111000-hf/
@@ -46,6 +46,14 @@ FAME-checkpoint-111000-hf/
 ```
 
 Weights use `audio_encoder.*`, `projector.*`, and `language_model.*` namespaces. All original FP32 WavLM/projector and BF16 Qwen values are retained. The original Qwen audio tower, duplicate processor assets, training state and caches are omitted. This is a custom architecture loaded through `trust_remote_code=True`, not an architecture built into stock Transformers. See [the model card and interface](docs/HF_MODEL.md).
+
+Download the [complete offline archive](https://huggingface.co/YushiWang2025/FAME/resolve/main/releases/FAME-checkpoint-111000-hf.tar.gz?download=true) and its [SHA-256 checksum](https://huggingface.co/YushiWang2025/FAME/resolve/main/releases/FAME-checkpoint-111000-hf.sha256?download=true). The archive contains every required model component and local custom code; Python dependencies are installed separately.
+
+For standard Hub use, load `YushiWang2025/FAME` with `AutoModel` / `AutoProcessor` and `trust_remote_code=True` while online. To download the model directory for later offline use without also downloading the archive:
+
+```bash
+hf download YushiWang2025/FAME --local-dir checkpoints/FAME-checkpoint-111000-hf --exclude 'releases/*'
+```
 
 ```bash
 tar -xzf FAME-checkpoint-111000-hf.tar.gz

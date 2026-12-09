@@ -12,7 +12,8 @@ def resolve_bundle(path_or_id, revision=None, local_files_only=False):
         raise FileNotFoundError(f"Model bundle directory not found: {path}")
     from huggingface_hub import snapshot_download
     return Path(snapshot_download(str(path_or_id), revision=revision,
-                                  local_files_only=local_files_only))
+                                  local_files_only=local_files_only,
+                                  ignore_patterns=["releases/*"]))
 
 
 def sha256(path):
