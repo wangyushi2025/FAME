@@ -19,28 +19,45 @@ fame --help
 
 The package pins `qwen-asr==0.0.6` and `transformers==4.57.6` to preserve the experiment's model and generation behavior. No vLLM or FlashAttention installation is required. See [the tested environment](docs/environment.txt) and [validation](docs/VALIDATION.md).
 
-## Get the weights
+## Model directory
 
-The complete offline archive is named `FAME-offline-checkpoint-111000.tar.gz`. Extract it once; it contains the WavLM encoder, projector, Qwen text decoder/output head, processor/configuration files, and the required FAME runtime code. The public download location is pending publication. Python/CUDA dependencies must be installed beforehand; no model download or Git clone is needed on the offline machine.
+The primary release is `FAME-checkpoint-111000-hf.tar.gz`, a complete Transformers custom-model directory. Extract it once; no external Qwen/WavLM model download is required. Install Python/CUDA dependencies before offline use. Public weight hosting is still pending.
 
-```bash
-tar -xzf FAME-offline-checkpoint-111000.tar.gz
-python FAME-offline-checkpoint-111000/run_infer.py \
-  --audio mixture.wav --enrollment speaker.wav
+```text
+FAME-checkpoint-111000-hf/
+  config.json                         # Complete architecture, model_type=fame
+  generation_config.json
+  model.safetensors.index.json         # All 804 tensors in one index
+  model-00001-of-00003.safetensors
+  model-00002-of-00003.safetensors
+  model-00003-of-00003.safetensors
+  processor_config.json
+  preprocessor_config.json
+  tokenizer.json
+  tokenizer_config.json
+  chat_template.jinja
+  configuration_fame.py
+  modeling_fame.py
+  processing_fame.py
+  ...                                 # Required local implementation modules
+  run_infer.py
+  checksums.json
+  README.md / licenses / attribution
 ```
 
-The archive preserves the original FP32 WavLM/projector and BF16 Qwen tensors. It removes only the unused Qwen audio tower, redundant processor assets and non-inference files. It does not quantize weights or tie the independent output head to input embeddings. Qwen's original decoder/generation methods are retained. See [offline instructions](docs/OFFLINE.md).
-
-If you installed the package, the normal API and CLI also discover the bundled Qwen directory automatically. The earlier adapter-only `FAME-checkpoint-111000` format remains supported; that format downloads the pinned Qwen base unless a local override is supplied. Both formats originate from `Qwen/Qwen3-ASR-1.7B`, revision `7278e1e70fe206f11671096ffdd38061171dd6e5`.
+Weights use `audio_encoder.*`, `projector.*`, and `language_model.*` namespaces. All original FP32 WavLM/projector and BF16 Qwen values are retained. The original Qwen audio tower, duplicate processor assets, training state and caches are omitted. This is a custom architecture loaded through `trust_remote_code=True`, not an architecture built into stock Transformers. See [the model card and interface](docs/HF_MODEL.md).
 
 ```bash
-python scripts/verify_bundle.py checkpoints/FAME-offline-checkpoint-111000
+tar -xzf FAME-checkpoint-111000-hf.tar.gz
+python FAME-checkpoint-111000-hf/run_infer.py --audio mixture.wav --enrollment speaker.wav
 ```
+
+The complete package includes its custom model code and standalone launcher; no FAME package install or Git clone is needed once dependencies are available. The installed CLI/API require FAME 0.2.0 or newer for this directory format. The older component/adapter directories remain supported by the installed API.
 
 ## Transcribe one recording
 
 ```bash
-fame --model checkpoints/FAME-offline-checkpoint-111000 \
+fame --model checkpoints/FAME-checkpoint-111000-hf \
   --audio /path/to/mixture.wav \
   --enrollment /path/to/speaker.wav \
   --device cuda:0
@@ -48,28 +65,41 @@ fame --model checkpoints/FAME-offline-checkpoint-111000 \
 
 Audio is downmixed by averaging channels and resampled to 16 kHz. Enrollment uses the first four seconds, or is padded with zeros on the right if shorter. Mixture and prepared enrollment are independently normalized using the saved WavLM feature extractor **before batch padding**. A clean enrollment recording containing only the target speaker is preferable.
 
-The full archive loads Qwen locally without `--base-model`. Pass `--local-files-only` to enforce offline resolution. For legacy adapter bundles, supply `--base-model /path/to/Qwen3-ASR-1.7B --local-files-only`. An explicit base override must match the bundled model format; the compact full format requires its decoder-only layout. CPU inference requires `--device cpu --dtype float32` and is much slower.
+The unified model directory loads every component locally and does not use `--base-model`. CPU debugging requires `--device cpu --dtype float32`. For old adapter-only bundles, the legacy `--base-model` override remains available.
 
-## Python API
+## Transformers API
+
+```python
+from transformers import AutoModel, AutoProcessor
+
+path = "checkpoints/FAME-checkpoint-111000-hf"
+processor = AutoProcessor.from_pretrained(path, trust_remote_code=True, local_files_only=True)
+model = AutoModel.from_pretrained(path, trust_remote_code=True, local_files_only=True,
+                                 dtype="auto").to("cuda:0").eval()
+inputs = processor(audio="mixture.wav", enrollment="speaker.wav", return_tensors="pt").to("cuda:0")
+ids = model.generate(**inputs, max_new_tokens=256, do_sample=False, repetition_penalty=1.05)
+print(processor.batch_decode(ids[:, inputs["input_ids"].shape[1]:], skip_special_tokens=True,
+                             clean_up_tokenization_spaces=False))
+```
+
+`generate` returns prompt + generated IDs. The processor accepts file paths or NumPy waveform arrays, batches, and either one shared enrollment or a reference per recording. `sampling_rate` applies to arrays; file sample rates are read from each file. `AutoModelForCausalLM` is also supported.
+
+Use `dtype="auto"` and `.to(device)` to preserve original component precision. The model keeps encoder/projector in FP32 while Qwen remains BF16. Do not globally cast the whole model to BF16 when preserving encoder precision.
+
+Standard serialization is supported:
+
+```python
+model.save_pretrained("saved-fame", max_shard_size="2GB")
+processor.save_pretrained("saved-fame")
+```
+
+The convenience API remains available:
 
 ```python
 from target_speaker_asr import TargetSpeakerASR
-
-model = TargetSpeakerASR.from_pretrained(
-    "checkpoints/FAME-offline-checkpoint-111000", device="cuda:0"
-)
-text = model.transcribe(audio="mixture.wav", enrollment="speaker.wav")
-print(text)
-
-results = model.transcribe_batch(
-    [("mixture.wav", "speaker-a.wav"), ("mixture.wav", "speaker-b.wav")],
-    batch_size=2,
-)
-for result in results:
-    print(result.text, result.stopped_on_eos)
+model = TargetSpeakerASR.from_pretrained("checkpoints/FAME-checkpoint-111000-hf")
+print(model.transcribe(audio="mixture.wav", enrollment="speaker.wav"))
 ```
-
-`from_pretrained` also accepts a Hugging Face model repository ID once a FAME bundle is uploaded. Use `revision=` to pin the FAME bundle. SHA-256 checks are enabled by default.
 
 ## Batch CLI
 
@@ -81,7 +111,7 @@ Create a JSONL manifest. Audio paths are relative to the manifest file or absolu
 ```
 
 ```bash
-fame --model checkpoints/FAME-offline-checkpoint-111000 \
+fame --model checkpoints/FAME-checkpoint-111000-hf \
   --manifest examples/batch.jsonl --batch-size 2 --output results/predictions.jsonl
 ```
 
@@ -96,34 +126,27 @@ To build a two-speaker example from a local **LibriSpeech test-clean** copy:
 ```bash
 python scripts/prepare_librispeech_demo.py \
   --librispeech /path/to/LibriSpeech/test-clean --output examples/demo
-fame --model checkpoints/FAME-offline-checkpoint-111000 \
+fame --model checkpoints/FAME-checkpoint-111000-hf \
   --manifest examples/demo/batch.jsonl --batch-size 2
 ```
 
 The script creates a deterministic RMS-balanced mixture and two separate enrollment files, with source utterance IDs. Audio is generated locally and is not bundled with the code. See [examples](examples/README.md).
 
-## Build a precision-preserving offline archive
+## Export the unified model
 
-First export the original adapter weights:
-
-```bash
-python scripts/export_checkpoint.py \
-  --checkpoint /path/to/checkpoint-111000 \
-  --wavlm-preprocessor /path/to/original/WavLM_large \
-  --output checkpoints/FAME-checkpoint-111000
-```
-
-Then assemble the compact complete bundle from the pinned local Qwen source:
+From the verified compact offline bundle:
 
 ```bash
-python scripts/build_offline_bundle.py \
-  --bundle checkpoints/FAME-checkpoint-111000 \
-  --base-model-dir /path/to/Qwen3-ASR-1.7B \
-  --output checkpoints/FAME-offline-checkpoint-111000
-tar -czf FAME-offline-checkpoint-111000.tar.gz -C checkpoints FAME-offline-checkpoint-111000
+python scripts/export_hf_model.py \
+  --bundle /path/to/FAME-offline-checkpoint-111000 \
+  --output checkpoints/FAME-checkpoint-111000-hf
+python scripts/verify_bundle.py checkpoints/FAME-checkpoint-111000-hf
+tar -czf FAME-checkpoint-111000-hf.tar.gz -C checkpoints FAME-checkpoint-111000-hf
 ```
 
-The exporter checks every retained Qwen tensor bitwise, preserves encoder/projector file hashes, and writes a checksum manifest. It rejects unknown Qwen tensor groups rather than silently discarding them. Source Qwen shards must match the validated base hashes. The offline archive includes only executable FAME modules, not export tools, tests, cached downloads, training state or datasets.
+The exporter copies every retained tensor into unified shards without dtype conversion and verifies each value bitwise. Shard names and parameter prefixes change; tensor values do not. All model components live in one weight index and all architecture settings in one top-level config. There are no external base-model references to resolve during loading.
+
+For the original experiment-to-compact conversion, `scripts/export_checkpoint.py` and `scripts/build_offline_bundle.py` are retained as migration tools. They are not bundled into the inference model directory. `checksums.json` covers the distributed directory; a user-created standard `save_pretrained` directory can also be loaded without that optional manifest.
 
 ## Evaluation
 

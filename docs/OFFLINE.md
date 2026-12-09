@@ -1,4 +1,6 @@
-# FAME offline inference
+# Legacy component-bundle offline inference (0.1.x)
+
+The primary 0.2 release uses a unified Transformers model directory; see [HF_MODEL.md](HF_MODEL.md). This page documents the earlier component bundle.
 
 This archive includes all model weights and required FAME inference code for checkpoint-111000. Model loading and inference require no Hugging Face cache, model downloads, Git clone or network access. Install Python dependencies before taking the machine offline; platform-specific Python/CUDA packages are not included.
 

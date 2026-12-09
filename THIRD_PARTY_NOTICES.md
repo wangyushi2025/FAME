@@ -8,7 +8,7 @@ WavLM: Large-Scale Self-Supervised Pre-Training for Full Stack Speech Processing
 
 The upstream model card's License section links to [Microsoft UniSpeech LICENSE](https://github.com/microsoft/UniSpeech/blob/main/LICENSE), which states **Creative Commons Attribution-ShareAlike 3.0 Unported**. A copy is included in `licenses/CC-BY-SA-3.0.txt`; exported bundles include `LICENSE-ENCODER.txt`. Encoder adaptation and redistribution retain that license and attribution. This does not assign CC BY-SA to the independent Python code or Qwen weights.
 
-The vendored WavLM implementation in `src/target_speaker_asr/wavlm/model.py` and `configuration.py` derives from Hugging Face Transformers WavLM code, copyright 2021 The Fairseq Authors, Microsoft Research, and The HuggingFace Inc. team, under Apache-2.0. Local prefix modules implement the experiment's enrollment conditioning. Existing notices are preserved; the local model's removed upstream copyright header has been restored. Apache-2.0 is included in `licenses/Apache-2.0.txt`.
+The vendored WavLM implementation in `src/target_speaker_asr/modeling_wavlm.py` and `configuration_wavlm.py` derives from Hugging Face Transformers WavLM code, copyright 2021 The Fairseq Authors, Microsoft Research, and The HuggingFace Inc. team, under Apache-2.0. Local prefix modules implement the experiment's enrollment conditioning. Existing notices are preserved; the local model's removed upstream copyright header has been restored. Apache-2.0 is included in `licenses/Apache-2.0.txt`.
 
 ## Qwen3-ASR
 
@@ -19,3 +19,7 @@ The vendored WavLM implementation in `src/target_speaker_asr/wavlm/model.py` and
 Fine-tuning configuration records LibriSpeech train-clean-100/train-clean-360 speech and DNS5 noise, with online two-speaker/noise augmentation. The encoder also inherits upstream pretraining. No training data is distributed here. See upstream dataset terms separately.
 
 The optional example-generation script uses the user's own local LibriSpeech test-clean installation, with explicit source utterance IDs. LibriSpeech is attributed to Vassil Panayotov, Guoguo Chen, Daniel Povey, and Sanjeev Khudanpur: https://www.openslr.org/12/. No real meeting audio or user recordings are packaged.
+
+## Unified FAME serialization
+
+FAME 0.2.0 adds the `fame` custom model configuration, processor and Transformers model class. The unified weight index renames parameters into `audio_encoder.*`, `projector.*` and `language_model.*` without changing retained values or dtypes. The same original decoder/generation implementation and enrollment-prefix WavLM math are retained. The model directory contains local custom code for Transformers `trust_remote_code` loading; upstream Qwen/Transformers runtime dependencies still apply. Component license scopes are unchanged.

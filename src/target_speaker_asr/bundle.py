@@ -54,8 +54,20 @@ def resolve_base_model(directory, config, *, base_model=None, base_revision=None
 def verify_bundle(directory):
     directory = Path(directory).resolve()
     checksums = json.loads((directory / "checksums.json").read_text())
-    required = {"model_config.json", "encoder.safetensors", "projector.safetensors",
-                "wavlm_config.json", "projector_config.json", "waveform_preprocessor/preprocessor_config.json"}
+    native_path = directory / "config.json"
+    native = native_path.is_file() and json.loads(native_path.read_text()).get("model_type") == "fame"
+    if native:
+        required = {"config.json", "generation_config.json", "processor_config.json",
+                    "preprocessor_config.json", "tokenizer_config.json", "tokenizer.json", "chat_template.jinja"}
+        index_path = directory / "model.safetensors.index.json"
+        if index_path.is_file():
+            required.add("model.safetensors.index.json")
+            required.update(json.loads(index_path.read_text())["weight_map"].values())
+        else:
+            required.add("model.safetensors")
+    else:
+        required = {"model_config.json", "encoder.safetensors", "projector.safetensors",
+                    "wavlm_config.json", "projector_config.json", "waveform_preprocessor/preprocessor_config.json"}
     if not required.issubset(checksums):
         raise ValueError("Bundle checksum manifest is missing required model files")
     for name, expected in checksums.items():
@@ -64,6 +76,8 @@ def verify_bundle(directory):
             raise ValueError(f"Invalid bundle member: {name}")
         if sha256(path) != expected:
             raise ValueError(f"Checksum mismatch: {name}")
+    if native:
+        return len(checksums)
     config = json.loads((directory / "model_config.json").read_text())
     embedded = embedded_base_path(directory, config)
     if embedded is not None:

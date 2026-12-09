@@ -64,6 +64,19 @@ class TargetSpeakerASR:
         if device.type == "cpu" and dtype != torch.float32:
             raise ValueError("CPU inference requires dtype='float32'")
         directory = resolve_bundle(path_or_id, revision, local_files_only)
+        native_config = directory / "config.json"
+        if native_config.is_file() and json.loads(native_config.read_text()).get("model_type") == "fame":
+            if base_model is not None or base_revision is not None:
+                raise ValueError("Unified FAME weights are complete; base-model overrides apply only to legacy bundles")
+            if verify_checksums and (directory / "checksums.json").is_file():
+                verify_bundle(directory)
+            from .modeling_fame import FameForConditionalGeneration
+            from .processing_fame import FameProcessor
+            model = FameForConditionalGeneration.from_pretrained(
+                str(directory), dtype=dtype, local_files_only=True)
+            model.requires_grad_(False).to(device).eval()
+            processor = FameProcessor.from_pretrained(str(directory), local_files_only=True)
+            return cls(model, processor, processor.feature_extractor, model.config.to_dict(), device, dtype)
         if verify_checksums:
             verify_bundle(directory)
         config = json.loads((directory / "model_config.json").read_text())

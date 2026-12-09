@@ -13,7 +13,9 @@ base_model:
 library_name: fame-asr
 ---
 
-# FAME checkpoint-111000
+# FAME checkpoint-111000: legacy component format
+
+For the unified Transformers format introduced in FAME 0.2.0, see [HF_MODEL.md](HF_MODEL.md). This card documents the earlier component format.
 
 Offline enrollment-conditioned target-speaker speech recognition. Inputs are a speech mixture and a reference recording of the target speaker; output is that speaker's transcript. Evaluated on English read speech mixtures. This model is not a source separation model or a diarization pipeline.
 

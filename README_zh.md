@@ -4,41 +4,36 @@
 
 首版发布 checkpoint-111000 的推理代码与独立权重包，支持单文件、Python API 和 JSONL 批量推理。当前验证语言为英语。
 
-## 安装与运行
+## 模型目录与加载
 
-建议使用 Python 3.12 的独立虚拟环境，先安装适合本机 CUDA 的 PyTorch 2.6，再运行：
+当前主版本为统一的 Transformers 自定义模型目录 `FAME-checkpoint-111000-hf`：顶层 `config.json` 描述完整架构；一个权重索引管理 WavLM、projector、Qwen 文本解码器的全部权重；processor/tokenizer 和模型实现代码放在同一目录。
 
-```bash
-git clone https://github.com/wangyushi2025/FAME.git
-cd FAME
-python -m pip install .
-```
-
-将完整离线权重包解压至 `checkpoints/FAME-offline-checkpoint-111000/`，运行：
+Python/CUDA 依赖事先安装好后，下载单个压缩包并解压，即可离线运行，不再单独下载 Qwen 或 WavLM：
 
 ```bash
-fame --model checkpoints/FAME-offline-checkpoint-111000 \
-  --audio mixture.wav --enrollment speaker.wav --device cuda:0
+python FAME-checkpoint-111000-hf/run_infer.py --audio mixture.wav --enrollment speaker.wav
 ```
 
-完整离线包已经包含 Qwen 文本解码器和独立输出层，不需要首次运行时下载基础模型，也不需要原始 WavLM 权重。包内还提供 `run_infer.py` 和推理代码，可在准备好 Python/CUDA 依赖后直接运行：
-
-```bash
-python FAME-offline-checkpoint-111000/run_infer.py --audio mixture.wav --enrollment speaker.wav
-```
-
-WavLM/projector 保留 FP32，Qwen 保留 BF16，未做量化或降精度。已去除未使用的 Qwen 音频编码器、重复的 tokenizer 文件，以及训练状态、日志、缓存和打包工具。必要配置及许可文件保留。详见 [离线运行说明](docs/OFFLINE.md)。
+标准接口：
 
 ```python
-from target_speaker_asr import TargetSpeakerASR
+from transformers import AutoModel, AutoProcessor
 
-model = TargetSpeakerASR.from_pretrained("checkpoints/FAME-offline-checkpoint-111000")
-print(model.transcribe(audio="mixture.wav", enrollment="speaker.wav"))
+path = "FAME-checkpoint-111000-hf"
+processor = AutoProcessor.from_pretrained(path, trust_remote_code=True, local_files_only=True)
+model = AutoModel.from_pretrained(path, trust_remote_code=True, local_files_only=True,
+                                 dtype="auto").to("cuda:0").eval()
+inputs = processor(audio="mixture.wav", enrollment="speaker.wav", return_tensors="pt").to("cuda:0")
+ids = model.generate(**inputs, max_new_tokens=256, do_sample=False, repetition_penalty=1.05)
+text = processor.batch_decode(ids[:, inputs["input_ids"].shape[1]:], skip_special_tokens=True)
+print(text)
 ```
 
-音频自动转单声道并重采样至 16 kHz。参考语音截取前 4 秒，不足则在右侧补零；参考语音和混合语音分别进行归一化，再做 batch padding。参考录音应尽量仅包含目标说话人。
+`generate` 遵循 Transformers 习惯，返回 prompt 加新生成的 token。模型和 processor 支持 `save_pretrained` / `from_pretrained`。这是 FAME 自定义模型，需要 `trust_remote_code=True`；不表示 stock Transformers 已内置 FAME，也不表示 vLLM 可以直接使用。
 
-批量 manifest 格式、示例生成、权重导出和完整参数见 [English README](README.md)。公开权重下载地址待正式发布。
+WavLM/projector 保留 FP32，Qwen 保留 BF16。使用 `dtype="auto"` 和 `.to(device)` 可保留组件精度，不要对整个模型执行 `.bfloat16()`。已删除未使用的 Qwen 音频编码器、重复资源及训练文件。音频仍按原版进行 16 kHz 转换、4 秒参考语音处理和分别归一化。
+
+安装本项目时执行 `python -m pip install .`。便利接口 `TargetSpeakerASR.from_pretrained(...)` 和 `fame --model ...` 也支持新目录，要求 FAME 0.2.0 或更新版本；旧组件包仍兼容。完整使用方法、导出命令与依赖版本见 [English README](README.md) 和 [模型说明](docs/HF_MODEL.md)。公开权重下载地址待托管完成后补充。
 
 ## 验证与限制
 
