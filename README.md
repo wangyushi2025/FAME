@@ -6,6 +6,8 @@ Target-speaker ASR: given a mixture recording and a reference recording of the t
 
 > 🧪 FAME was trained only on synthetic data built from LibriSpeech. Its generalization beyond this setting has not been evaluated.
 
+🛠️ Training code will be open-sourced in the future.
+
 ![FAME model architecture](assets/fame-architecture.png)
 
 ## 🎧 Three-speaker listening example

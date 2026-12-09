@@ -6,6 +6,8 @@
 
 > 🧪 FAME 仅在基于 LibriSpeech 合成的数据上进行训练，尚未检查泛化能力。
 
+🛠️ 训练代码将在未来开源。
+
 ![FAME 模型结构](assets/fame-architecture.png)
 
 ## 🎧 三说话人试听样例
