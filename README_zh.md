@@ -58,3 +58,7 @@ python infer.py --model checkpoints/FAME \
 ## 📄 许可
 
 代码/projector 和 Qwen 资源使用 Apache-2.0；WavLM encoder 权重使用 CC BY-SA 3.0。见[第三方说明](THIRD_PARTY_NOTICES.md)及模型目录内的许可证。
+
+## 💛 致谢
+
+感谢 [WavLM](https://github.com/microsoft/unilm/tree/master/wavlm) 和 [Qwen3-ASR](https://github.com/QwenLM/Qwen3-ASR) 团队开源模型与代码。FAME 基于 WavLM-Large 和 Qwen3-ASR-1.7B 文本解码器构建。

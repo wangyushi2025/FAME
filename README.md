@@ -58,3 +58,7 @@ Results are written incrementally as JSONL.
 ## 📄 License
 
 Code/projector and Qwen assets: Apache-2.0. WavLM encoder weights: CC BY-SA 3.0. See [third-party notices](THIRD_PARTY_NOTICES.md) and the licenses included with the model.
+
+## 💛 Acknowledgments
+
+We thank the [WavLM](https://github.com/microsoft/unilm/tree/master/wavlm) and [Qwen3-ASR](https://github.com/QwenLM/Qwen3-ASR) teams for open-sourcing their models and code. FAME builds on WavLM-Large and the Qwen3-ASR-1.7B text decoder.
