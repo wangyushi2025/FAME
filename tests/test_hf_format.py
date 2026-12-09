@@ -43,6 +43,11 @@ def tiny_processor():
 
 
 class NativeFormatTests(unittest.TestCase):
+    def test_deepspeed_is_not_a_required_custom_code_dependency(self):
+        from transformers.dynamic_module_utils import get_imports
+        import target_speaker_asr.modeling_fame as implementation
+        self.assertNotIn('deepspeed',get_imports(implementation.__file__))
+
     def test_auto_classes_and_lossless_mixed_precision_round_trip(self):
         torch.manual_seed(17)
         model=FameForConditionalGeneration(tiny_config()).eval()

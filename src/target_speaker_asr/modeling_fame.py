@@ -59,7 +59,10 @@ class WavLMPositionalConvEmbedding(nn.Module):
             weight_norm = nn.utils.parametrizations.weight_norm
 
         if is_deepspeed_zero3_enabled():
-            import deepspeed
+            try:
+                import deepspeed
+            except ImportError as exc:
+                raise ImportError("DeepSpeed is required only when ZeRO-3 is enabled") from exc
 
             with deepspeed.zero.GatheredParameters(self.conv.weight, modifier_rank=0):
                 self.conv = weight_norm(self.conv, name="weight", dim=2)
