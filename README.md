@@ -123,7 +123,7 @@ Results are written incrementally as JSONL.
 
 ## 📏 Automatic scoring
 
-Scoring uses the `meeteval` CHiME8 normalization interface and `kaldialign` word alignment.
+Scoring uses `meeteval` for CHiME8 text normalization and standard WER computation.
 
 When the test manifest contains `reference`, `infer.py` automatically computes WER and SER after inference. The six included test manifests are ready to use; no extra scoring flag is needed.
 

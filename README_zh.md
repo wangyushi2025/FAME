@@ -123,7 +123,7 @@ python infer.py --model checkpoints/FAME \
 
 ## 📏 自动评分
 
-评分调用 `meeteval` 的 CHiME8 文本归一化接口，并使用 `kaldialign` 计算词错误。
+评分通过 `meeteval` 完成 CHiME8 文本归一化和标准 WER 计算。
 
 测试集 manifest 包含 `reference` 时，`infer.py` 在推理结束后自动计算 WER 和 SER。使用仓库提供的六份清单，无需额外评分参数。
 

@@ -19,18 +19,11 @@ def normalize(text):
 
 
 def word_errors(reference, hypothesis):
-    """Original kaldialign alignment and insertion/deletion/substitution counts."""
-    import kaldialign
+    """Compute insertion/deletion/substitution counts through MeetEval's SISO WER."""
+    from meeteval.wer.wer.siso import siso_word_error_rate
 
-    insertions = deletions = substitutions = 0
-    for ref, hyp in kaldialign.align(reference.split(), hypothesis.split(), '<eps>'):
-        if ref == '<eps>':
-            insertions += 1
-        elif hyp == '<eps>':
-            deletions += 1
-        elif ref != hyp:
-            substitutions += 1
-    return insertions, deletions, substitutions
+    result = siso_word_error_rate(reference, hypothesis)
+    return result.insertions, result.deletions, result.substitutions
 
 
 def read_jsonl(path):

@@ -26,6 +26,6 @@ FAME uses a custom configuration, processor and Transformers model class. Its we
 
 ## Scoring and text normalization
 
-Scoring calls meeteval for CHiME8 normalization and kaldialign for word alignment. SER compares each hypothesis against all speaker references from its mixture, counting ties as errors.
+Scoring calls meeteval for CHiME8 normalization and standard SISO WER computation. SER compares each hypothesis against all speaker references from its mixture, counting ties as errors.
 
 The CHiME8 text normalizer in `chime_utils/text_norm/whisper_like/` is from [chime-utils](https://github.com/chimechallenge/chime-utils), revision `152882404f572d40769ef02bf91c5a9a9cfc9c78`, copyright 2024 Samuele Cornell, and derives from [OpenAI Whisper](https://github.com/openai/whisper), copyright 2022 OpenAI. Both use the MIT license; copies are included in `licenses/CHiME-utils-MIT.txt` and `licenses/Whisper-MIT.txt`. The normalization implementation and its spelling maps retain their upstream contents. The bundled `get_txt_norm` entry point exposes CHiME8 to meeteval; other CHiME normalizers are not bundled.
