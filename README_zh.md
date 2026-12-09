@@ -6,8 +6,6 @@
 
 > 🧪 FAME 仅在基于 LibriSpeech 合成的数据上进行训练，尚未检查泛化能力。
 
-🛠️ 训练代码将在未来开源。
-
 ![FAME 模型结构](assets/fame-architecture.png)
 
 ## 🎧 三说话人试听样例
@@ -129,6 +127,10 @@ python infer.py --model checkpoints/FAME \
 - CUDA 推理保留 encoder/projector 的 FP32 和 Qwen 的 BF16，无量化。CPU 调试使用 `--device cpu`，模型加载为 FP32。
 - 默认贪心解码，重复惩罚为 1.05；生成预算按音频时长计算，上限 1024，可通过 `--max-new-tokens` 调低。`stopped_on_eos=false` 表示结果可能被截断。
 - 默认模型 prompt 上限为 8192 tokens；不提供自动长音频切分、流式识别、分离音频和说话人时间戳。
+
+## 🛠️ 训练代码
+
+训练代码将在未来开源。
 
 ## 📄 许可
 

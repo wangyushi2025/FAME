@@ -6,8 +6,6 @@ Target-speaker ASR: given a mixture recording and a reference recording of the t
 
 > 🧪 FAME was trained only on synthetic data built from LibriSpeech. Its generalization beyond this setting has not been evaluated.
 
-🛠️ Training code will be open-sourced in the future.
-
 ![FAME model architecture](assets/fame-architecture.png)
 
 ## 🎧 Three-speaker listening example
@@ -129,6 +127,10 @@ Results are written incrementally as JSONL.
 - CUDA inference preserves FP32 encoder/projector and BF16 Qwen weights, without quantization. For CPU debugging, use `--device cpu`; the model loads in FP32.
 - Greedy decoding with repetition penalty 1.05. The generation budget follows audio duration, capped at 1024 tokens; lower it with `--max-new-tokens`. `stopped_on_eos=false` means the transcript may be truncated.
 - The default model prompt limit is 8192 tokens. Automatic long-recording segmentation, streaming, separated audio and speaker timestamps are not provided.
+
+## 🛠️ Training code
+
+Training code will be open-sourced in the future.
 
 ## 📄 License
 
