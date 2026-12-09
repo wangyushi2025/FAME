@@ -54,7 +54,6 @@ def resolve_base_model(directory, config, *, base_model=None, base_revision=None
 
 def verify_bundle(directory):
     directory = Path(directory).resolve()
-    checksums = json.loads((directory / "checksums.json").read_text())
     native_path = directory / "config.json"
     native = native_path.is_file() and json.loads(native_path.read_text()).get("model_type") == "fame"
     if native:
@@ -69,6 +68,13 @@ def verify_bundle(directory):
     else:
         required = {"model_config.json", "encoder.safetensors", "projector.safetensors",
                     "wavlm_config.json", "projector_config.json", "waveform_preprocessor/preprocessor_config.json"}
+    if native and not (directory / "checksums.json").is_file():
+        for name in required:
+            path = (directory / name).resolve()
+            if not path.is_relative_to(directory) or not path.is_file():
+                raise ValueError(f"Missing or invalid model file: {name}")
+        return len(required)
+    checksums = json.loads((directory / "checksums.json").read_text())
     if not required.issubset(checksums):
         raise ValueError("Bundle checksum manifest is missing required model files")
     for name, expected in checksums.items():

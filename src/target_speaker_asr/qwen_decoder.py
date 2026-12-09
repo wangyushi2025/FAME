@@ -14,19 +14,6 @@ from qwen_asr.core.transformers_backend.modeling_qwen3_asr import (
 from transformers import GenerationConfig
 
 
-class QwenTextDecoder(Qwen3ASRThinkerForConditionalGeneration):
-    """Preserve upstream forward, RoPE, caching and generation methods verbatim."""
-
-    def __init__(self, config):
-        Qwen3ASRPreTrainedModelForConditionalGeneration.__init__(self, config)
-        self.audio_tower = torch.nn.Identity()
-        self.vocab_size = config.text_config.vocab_size
-        self.model = Qwen3ASRThinkerTextModel._from_config(config.text_config)
-        self.lm_head = torch.nn.Linear(config.text_config.hidden_size,
-                                      config.text_config.vocab_size, bias=False)
-        self.pad_token_id = config.pad_token_id if config.pad_token_id is not None else -1
-        self.rope_deltas = None
-        self.post_init()
 
 
 def load_text_decoder(directory, dtype):
@@ -39,3 +26,5 @@ def load_text_decoder(directory, dtype):
     generation = GenerationConfig.from_pretrained(str(directory), local_files_only=True)
     model.generation_config = generation
     return model, generation
+
+from .modeling_fame import QwenTextDecoder

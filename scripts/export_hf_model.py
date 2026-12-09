@@ -77,15 +77,13 @@ def main():
         preprocessor = json.loads((source / "waveform_preprocessor/preprocessor_config.json").read_text())
         preprocessor["processor_class"] = "FameProcessor"
         write_json(temporary / "preprocessor_config.json", preprocessor)
-        modules = ["configuration_fame", "configuration_wavlm", "modeling_fame", "fame_core",
-                   "modeling_wavlm", "modeling_wavlm_prefix", "qwen_decoder", "processing_fame", "audio"]
+        modules = ["configuration_fame", "modeling_fame", "processing_fame"]
         for name in modules:
             shutil.copy2(project / "src/target_speaker_asr" / (name + ".py"), temporary / (name + ".py"))
         for name in ["LICENSE-CODE.txt", "LICENSE-ENCODER.txt"]:
             shutil.copy2(source / name, temporary / name)
         shutil.copy2(project / "THIRD_PARTY_NOTICES.md", temporary / "THIRD_PARTY_NOTICES.md")
         shutil.copy2(project / "docs/HF_MODEL.md", temporary / "README.md")
-        shutil.copy2(project / "scripts/run_hf_inference.py", temporary / "run_infer.py")
         sources = [(source / "encoder.safetensors", "audio_encoder."),
                    (source / "projector.safetensors", "projector.")]
         index = json.loads((decoder / "model.safetensors.index.json").read_text())
@@ -130,9 +128,8 @@ def main():
             "metadata": {"total_size": total_bytes},
             "weight_map": {key: final_names[value] for key, value in sorted(weight_map.items())},
         })
-        write_json(temporary / "checksums.json", {
-            str(p.relative_to(temporary)): sha256(p) for p in sorted(temporary.iterdir()) if p.is_file()})
-        count = verify_bundle(temporary)
+        verify_bundle(temporary)
+        count = len(list(temporary.iterdir()))
         temporary.rename(output)
         print(f"Unified FAME model ready: {tensor_count} bitwise-preserved tensors, {len(shard_files)} shards, {count} files", flush=True)
     finally:

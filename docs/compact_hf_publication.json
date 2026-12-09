@@ -1,0 +1,32 @@
+{
+  "repo_id": "YushiWang2025/FAME",
+  "revision": "43acd9d6fe0021c8d13ea3c3b285839f9626580f",
+  "files_before": 29,
+  "files_after": 19,
+  "python_files": [
+    "configuration_fame.py",
+    "modeling_fame.py",
+    "processing_fame.py"
+  ],
+  "deleted_files": [
+    "audio.py",
+    "checksums.json",
+    "configuration_wavlm.py",
+    "fame_core.py",
+    "modeling_wavlm.py",
+    "modeling_wavlm_prefix.py",
+    "qwen_decoder.py",
+    "releases/FAME-checkpoint-111000-hf.sha256",
+    "releases/FAME-checkpoint-111000-hf.tar.gz",
+    "run_infer.py"
+  ],
+  "all_weight_and_tokenizer_hashes_unchanged": true,
+  "small_file_hashes_verified": true,
+  "public_loader_check": {
+    "repository": "YushiWang2025/FAME",
+    "tested_revision": "43acd9d6fe0021c8d13ea3c3b285839f9626580f",
+    "unauthenticated_public_autoconfig": true,
+    "unauthenticated_public_autoprocessor": true,
+    "processor_tensors_match_local": true
+  }
+}

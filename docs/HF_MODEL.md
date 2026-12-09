@@ -19,15 +19,13 @@ A complete audio-language model for enrollment-conditioned target-speaker speech
 
 Model repository: [YushiWang2025/FAME](https://huggingface.co/YushiWang2025/FAME). Source code and validation: [wangyushi2025/FAME](https://github.com/wangyushi2025/FAME).
 
-For a single download, get the [complete offline archive](https://huggingface.co/YushiWang2025/FAME/resolve/main/releases/FAME-checkpoint-111000-hf.tar.gz?download=true) and its [SHA-256 checksum](https://huggingface.co/YushiWang2025/FAME/resolve/main/releases/FAME-checkpoint-111000-hf.sha256?download=true). Extract the archive, install the Python dependencies if needed, and use `run_infer.py` without fetching any external model.
-
-For standard Hub loading, pass `YushiWang2025/FAME` to `AutoModel` and `AutoProcessor` with `trust_remote_code=True`; omit `local_files_only` on the initial online download. Alternatively, download the complete standard directory for offline use:
+The Hub contains only model assets, three custom Python modules, and required documentation/licenses. Download the complete directory for offline use:
 
 ```bash
-hf download YushiWang2025/FAME --local-dir FAME-checkpoint-111000-hf --exclude 'releases/*'
+hf download YushiWang2025/FAME --local-dir FAME-checkpoint-111000-hf
 ```
 
-The `releases/` folder contains an alternative archive of the same model, not additional model parameters. Standard Auto loaders fetch only required model files; the current FAME convenience API also excludes release archives.
+The `releases/` archive copies and standalone launcher were removed. Inference tools remain in the GitHub code repository.
 
 ## Transformers interface
 
@@ -50,12 +48,14 @@ print(processor.batch_decode(new_ids, skip_special_tokens=True, clean_up_tokeniz
 
 ## Offline command line
 
+After installing the GitHub project, use its CLI with the downloaded model directory:
+
 ```bash
-python run_infer.py --audio mixture.wav --enrollment speaker.wav
-python run_infer.py --manifest batch.jsonl --batch-size 2 --output predictions.jsonl
+fame --model /path/to/FAME-checkpoint-111000-hf --audio mixture.wav --enrollment speaker.wav --local-files-only
+fame --model /path/to/FAME-checkpoint-111000-hf --manifest batch.jsonl --batch-size 2 --output predictions.jsonl --local-files-only
 ```
 
-Manifest rows contain `id`, `audio`, `enrollment`; relative audio paths are resolved against the manifest. The launcher uses only local files and a duration-based generation budget. CPU debugging requires `--device cpu --dtype float32`.
+Alternatively run `python scripts/run_hf_inference.py --model /path/to/FAME-checkpoint-111000-hf ...` from the GitHub checkout. The model repository itself has no runner or helper modules. Manifest rows contain `id`, `audio`, `enrollment`; relative paths are resolved against the manifest. CPU debugging requires `--device cpu --dtype float32`.
 
 The installed FAME package also supports `TargetSpeakerASR.from_pretrained(path)` and `fame --model path ...`. This format requires FAME 0.2.0 or newer for that installed wrapper; the included standard custom code does not require installing the FAME package itself.
 
@@ -65,7 +65,7 @@ The unified state dict has `audio_encoder.*` (enrollment-prefix WavLM), `project
 
 Mixture and enrollment are separately encoded before transformer attention. Audio is downmixed and resampled to 16 kHz. Enrollment uses the first four seconds or right zero padding, then its own normalization; mixture is independently normalized before batch padding. The original prompt, audio token counts, masks, EOS handling and default repetition penalty are preserved.
 
-`save_pretrained` / `from_pretrained` support standard model and processor serialization. Model weights contain all required parameters rather than adapter references. `checksums.json` covers the distributed payload; a standard user-generated `save_pretrained` directory need not include that optional manifest.
+`save_pretrained` / `from_pretrained` support standard model and processor serialization. Model weights contain all required parameters rather than adapter references. The Hub tracks model-file hashes. No separate checksum manifest is required in the model directory.
 
 ## Scope and attribution
 

@@ -21,7 +21,7 @@ The package pins `qwen-asr==0.0.6` and `transformers==4.57.6` to preserve the ex
 
 ## Model directory
 
-The primary release is `FAME-checkpoint-111000-hf.tar.gz`, a complete Transformers custom-model directory. Extract it once; no external Qwen/WavLM model download is required. Install Python/CUDA dependencies before offline use. Weights are hosted at [YushiWang2025/FAME](https://huggingface.co/YushiWang2025/FAME).
+The primary release is a complete Transformers custom-model directory, `FAME-checkpoint-111000-hf`; no external Qwen/WavLM model download is required. Install Python/CUDA dependencies before offline use. Weights are hosted at [YushiWang2025/FAME](https://huggingface.co/YushiWang2025/FAME).
 
 ```text
 FAME-checkpoint-111000-hf/
@@ -39,28 +39,20 @@ FAME-checkpoint-111000-hf/
   configuration_fame.py
   modeling_fame.py
   processing_fame.py
-  ...                                 # Required local implementation modules
-  run_infer.py
-  checksums.json
   README.md / licenses / attribution
 ```
 
 Weights use `audio_encoder.*`, `projector.*`, and `language_model.*` namespaces. All original FP32 WavLM/projector and BF16 Qwen values are retained. The original Qwen audio tower, duplicate processor assets, training state and caches are omitted. This is a custom architecture loaded through `trust_remote_code=True`, not an architecture built into stock Transformers. See [the model card and interface](docs/HF_MODEL.md).
 
-Download the [complete offline archive](https://huggingface.co/YushiWang2025/FAME/resolve/main/releases/FAME-checkpoint-111000-hf.tar.gz?download=true) and its [SHA-256 checksum](https://huggingface.co/YushiWang2025/FAME/resolve/main/releases/FAME-checkpoint-111000-hf.sha256?download=true). The archive contains every required model component and local custom code; Python dependencies are installed separately.
-
-For standard Hub use, load `YushiWang2025/FAME` with `AutoModel` / `AutoProcessor` and `trust_remote_code=True` while online. To download the model directory for later offline use without also downloading the archive:
+Download the complete model directory from [YushiWang2025/FAME](https://huggingface.co/YushiWang2025/FAME):
 
 ```bash
-hf download YushiWang2025/FAME --local-dir checkpoints/FAME-checkpoint-111000-hf --exclude 'releases/*'
+hf download YushiWang2025/FAME --local-dir checkpoints/FAME-checkpoint-111000-hf
 ```
 
-```bash
-tar -xzf FAME-checkpoint-111000-hf.tar.gz
-python FAME-checkpoint-111000-hf/run_infer.py --audio mixture.wav --enrollment speaker.wav
-```
+The HF model repository contains exactly three Python modules: `configuration_fame.py`, `modeling_fame.py`, and `processing_fame.py`. The complete WavLM/prefix/projector/Qwen model implementation is consolidated into those modules. There are no loose helper modules, standalone runner, checksum manifest or `releases/` copies. Tools and validation remain in this GitHub repository. Model weights and their index are unchanged.
 
-The complete package includes its custom model code and standalone launcher; no FAME package install or Git clone is needed once dependencies are available. The installed CLI/API require FAME 0.2.0 or newer for this directory format. The older component/adapter directories remain supported by the installed API.
+The downloaded directory is sufficient for offline AutoModel/AutoProcessor loading once dependencies are installed. The installed CLI/API supports old component/adapter directories too.
 
 ## Transcribe one recording
 
@@ -149,12 +141,11 @@ python scripts/export_hf_model.py \
   --bundle /path/to/FAME-offline-checkpoint-111000 \
   --output checkpoints/FAME-checkpoint-111000-hf
 python scripts/verify_bundle.py checkpoints/FAME-checkpoint-111000-hf
-tar -czf FAME-checkpoint-111000-hf.tar.gz -C checkpoints FAME-checkpoint-111000-hf
 ```
 
 The exporter copies every retained tensor into unified shards without dtype conversion and verifies each value bitwise. Shard names and parameter prefixes change; tensor values do not. All model components live in one weight index and all architecture settings in one top-level config. There are no external base-model references to resolve during loading.
 
-For the original experiment-to-compact conversion, `scripts/export_checkpoint.py` and `scripts/build_offline_bundle.py` are retained as migration tools. They are not bundled into the inference model directory. `checksums.json` covers the distributed directory; a user-created standard `save_pretrained` directory can also be loaded without that optional manifest.
+For the original experiment-to-compact conversion, `scripts/export_checkpoint.py` and `scripts/build_offline_bundle.py` are retained as migration tools. They are not bundled into the inference model directory. Native model directories do not require a separate checksum manifest; the Hub tracks the file hashes.
 
 ## Evaluation
 

@@ -56,6 +56,8 @@ class NativeFormatTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             model.save_pretrained(directory,max_shard_size='10KB')
             processor.save_pretrained(directory)
+            self.assertEqual({p.name for p in Path(directory).glob('*.py')},
+                             {'configuration_fame.py','modeling_fame.py','processing_fame.py'})
             loaded_config=AutoConfig.from_pretrained(directory,trust_remote_code=True,local_files_only=True)
             self.assertEqual(loaded_config.model_type,'fame')
             loaded,info=AutoModel.from_pretrained(directory,trust_remote_code=True,local_files_only=True,
