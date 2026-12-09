@@ -128,6 +128,30 @@ python infer.py --model checkpoints/FAME \
 - 默认贪心解码，重复惩罚为 1.05；生成预算按音频时长计算，上限 1024，可通过 `--max-new-tokens` 调低。`stopped_on_eos=false` 表示结果可能被截断。
 - 默认模型 prompt 上限为 8192 tokens；不提供自动长音频切分、流式识别、分离音频和说话人时间戳。
 
+## 📊 测试集与结果
+
+下表为发布模型使用这六份 manifest 的原始完整测试结果，共 43,100 条目标说话人任务。清单公开了实际使用的 mixture、enrollment 和参考文本；同一 mixture 按每个目标说话人分别计数。
+
+| 测试集 / Manifest | 目标说话人任务数 | WER (%) | SER (%) |
+| --- | ---: | ---: | ---: |
+| [Libri2Mix clean](manifests/libri2mix_clean.jsonl) | 6,000 | 2.05 | 0.03 |
+| [Libri2Mix both](manifests/libri2mix_both.jsonl) | 6,000 | 4.74 | 0.15 |
+| [Libri3Mix clean](manifests/libri3mix_clean.jsonl) | 9,000 | 4.14 | 0.21 |
+| [Libri3Mix both](manifests/libri3mix_both.jsonl) | 9,000 | 10.59 | 1.32 |
+| [LibriSpeechMix 2 speakers](manifests/librispeechmix_2.jsonl) | 5,240 | 1.97 | 0.06 |
+| [LibriSpeechMix 3 speakers](manifests/librispeechmix_3.jsonl) | 7,860 | 2.55 | 0.52 |
+| **合计** | 43,100 | 4.64 | 0.45 |
+
+WER 使用 CHiME8 文本归一化，合计按总词错误数 / 总参考词数计算；SER 指说话人错误率，目标 WER 必须严格低于其他说话人的 WER，并列也计错。这些是原实验完整评测结果，本次公开清单未重跑全量评测。
+
+所有路径相对于 `--data-root`，参考文本对应混合语音中的目标说话人，不是 enrollment 内容。数据目录布局见 [manifest 说明](manifests/README.md)。
+
+```bash
+python infer.py --model checkpoints/FAME \
+  --manifest manifests/libri3mix_both.jsonl --data-root /path/to/datasets \
+  --batch-size 8 --output predictions.jsonl
+```
+
 ## 🛠️ 训练代码
 
 训练代码将在未来开源。

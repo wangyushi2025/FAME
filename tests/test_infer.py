@@ -11,6 +11,56 @@ from infer import read_manifest, transcribe
 
 
 class RunnerTests(unittest.TestCase):
+    def test_published_manifests_have_relative_paths_and_reported_counts(self):
+        from collections import Counter
+
+        directory = Path(__file__).resolve().parents[1] / 'manifests'
+        results = json.loads((directory / 'results.json').read_text())['results']
+        total = 0
+        for result in results:
+            if result['dataset'] == 'overall':
+                continue
+            seen, groups = set(), Counter()
+            with (directory / result['manifest']).open() as stream:
+                for line in stream:
+                    row = json.loads(line)
+                    self.assertNotIn(row['id'], seen)
+                    seen.add(row['id'])
+                    groups[row['id'].rsplit('__spk_', 1)[0]] += 1
+                    self.assertTrue(row['reference'].strip())
+                    self.assertTrue(row['id'].endswith('__spk_' + row['target_speaker']))
+                    for key in ('audio', 'enrollment'):
+                        path = Path(row[key])
+                        self.assertFalse(path.is_absolute())
+                        self.assertNotIn('..', path.parts)
+                        self.assertIn(path.parts[0], ('Libri2Mix', 'Libri3Mix', 'LibriSpeech', 'LibriSpeechMix'))
+            self.assertEqual(len(seen), result['samples'])
+            self.assertEqual(len(groups), result['mixtures'])
+            self.assertEqual(set(groups.values()), {result['samples'] // result['mixtures']})
+            total += len(seen)
+        self.assertEqual(total, 43100)
+
+    def test_dataset_root_resolves_paths_and_keeps_reference(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            data = root / 'datasets'
+            mixture = data / 'Libri3Mix' / 'mixture.wav'
+            enroll = data / 'LibriSpeech' / 'speaker.flac'
+            for path in (mixture, enroll):
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.touch()
+            manifest = root / 'manifests' / 'test.jsonl'
+            manifest.parent.mkdir()
+            row = {'id': 'query', 'audio': 'Libri3Mix/mixture.wav',
+                   'enrollment': 'LibriSpeech/speaker.flac', 'reference': 'HELLO WORLD'}
+            manifest.write_text(json.dumps(row) + '\n')
+            actual = list(read_manifest(manifest, data_root=data))[0]
+            self.assertEqual(actual['audio'], str(mixture))
+            self.assertEqual(actual['enrollment'], str(enroll))
+            self.assertEqual(actual['reference'], 'HELLO WORLD')
+            with self.assertRaisesRegex(ValueError, 'missing audio'):
+                list(read_manifest(manifest))
+
     def test_manifest_paths_duplicates_and_empty(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

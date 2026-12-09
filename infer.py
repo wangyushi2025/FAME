@@ -8,8 +8,9 @@ from pathlib import Path
 import sys
 
 
-def read_manifest(path):
+def read_manifest(path, data_root=None):
     path = Path(path).resolve()
+    base = Path(data_root).expanduser().resolve() if data_root is not None else path.parent
     seen = set()
     with path.open(encoding="utf-8") as stream:
         for number, line in enumerate(stream, 1):
@@ -27,7 +28,7 @@ def read_manifest(path):
                     if not isinstance(row.get(key), str) or not row[key]:
                         raise ValueError(f"{key} must be a nonempty path")
                     member = Path(row[key]).expanduser()
-                    member = member if member.is_absolute() else path.parent / member
+                    member = member if member.is_absolute() else base / member
                     if not member.is_file():
                         raise ValueError(f"missing {key}: {member}")
                     row[key] = str(member.resolve())
@@ -69,6 +70,7 @@ def main():
     inputs = parser.add_mutually_exclusive_group(required=True)
     inputs.add_argument("--audio", type=Path, help="One mixture recording")
     inputs.add_argument("--manifest", type=Path, help="JSONL test set: id, audio, enrollment")
+    parser.add_argument("--data-root", type=Path, help="Root for relative manifest paths (default: manifest directory)")
     parser.add_argument("--enrollment", type=Path, help="Target-speaker reference for --audio")
     parser.add_argument("--output", type=Path, help="JSONL predictions; must not already exist")
     parser.add_argument("--batch-size", type=int, default=1)
@@ -81,15 +83,19 @@ def main():
         parser.error("--audio requires --enrollment")
     if args.manifest and args.enrollment:
         parser.error("Put enrollment paths inside the manifest")
+    if args.data_root is not None and not args.manifest:
+        parser.error("--data-root requires --manifest")
+    if args.data_root is not None and not args.data_root.expanduser().is_dir():
+        parser.error("--data-root must be an existing dataset directory")
     if args.batch_size < 1 or not 1 <= args.max_new_tokens <= 1024:
         parser.error("Require batch-size > 0 and 1 <= max-new-tokens <= 1024")
     if args.output and args.output.exists():
         parser.error(f"Output already exists: {args.output}")
     if args.manifest:
         # Validate the entire list before loading weights or creating output.
-        for _ in read_manifest(args.manifest):
+        for _ in read_manifest(args.manifest, args.data_root):
             pass
-        rows = read_manifest(args.manifest)
+        rows = read_manifest(args.manifest, args.data_root)
     else:
         for path in (args.audio, args.enrollment):
             if not path.is_file():

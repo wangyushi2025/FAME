@@ -128,6 +128,30 @@ Results are written incrementally as JSONL.
 - Greedy decoding with repetition penalty 1.05. The generation budget follows audio duration, capped at 1024 tokens; lower it with `--max-new-tokens`. `stopped_on_eos=false` means the transcript may be truncated.
 - The default model prompt limit is 8192 tokens. Automatic long-recording segmentation, streaming, separated audio and speaker timestamps are not provided.
 
+## 📊 Test manifests and results
+
+The released model was evaluated using these six manifests: 43,100 target-speaker queries in total. Each manifest specifies the exact mixture, enrollment and reference text used; each target speaker in a mixture counts as one query.
+
+| Test set / Manifest | Target-speaker queries | WER (%) | SER (%) |
+| --- | ---: | ---: | ---: |
+| [Libri2Mix clean](manifests/libri2mix_clean.jsonl) | 6,000 | 2.05 | 0.03 |
+| [Libri2Mix both](manifests/libri2mix_both.jsonl) | 6,000 | 4.74 | 0.15 |
+| [Libri3Mix clean](manifests/libri3mix_clean.jsonl) | 9,000 | 4.14 | 0.21 |
+| [Libri3Mix both](manifests/libri3mix_both.jsonl) | 9,000 | 10.59 | 1.32 |
+| [LibriSpeechMix 2 speakers](manifests/librispeechmix_2.jsonl) | 5,240 | 1.97 | 0.06 |
+| [LibriSpeechMix 3 speakers](manifests/librispeechmix_3.jsonl) | 7,860 | 2.55 | 0.52 |
+| **Overall** | 43,100 | 4.64 | 0.45 |
+
+WER uses CHiME8 text normalization; overall WER is total word errors divided by total reference words. SER means speaker error rate: the target WER must be strictly lower than every interferer WER; ties count as errors. These are the original full-evaluation results; publishing the manifests did not rerun the benchmark.
+
+All paths are relative to `--data-root`. References describe the target speech in the mixture, not the enrollment. See [manifest setup](manifests/README.md) for the dataset layout.
+
+```bash
+python infer.py --model checkpoints/FAME \
+  --manifest manifests/libri3mix_both.jsonl --data-root /path/to/datasets \
+  --batch-size 8 --output predictions.jsonl
+```
+
 ## 🛠️ Training code
 
 Training code will be open-sourced in the future.
