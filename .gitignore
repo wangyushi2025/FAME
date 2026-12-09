@@ -14,3 +14,6 @@ results/
 *.wav
 *.flac
 .env
+
+# Published listening example
+!assets/demo/*.wav

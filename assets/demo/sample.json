@@ -1,0 +1,102 @@
+{
+  "dataset": "Libri3Mix test / wav16k / max / mix_both",
+  "checkpoint": "checkpoint-111000",
+  "mixture_file": "5639-40744-0019_4077-13751-0015_6930-81414-0004.wav",
+  "mixture_seconds": 13.475,
+  "sample_rate": 16000,
+  "selection": "All three historical WERs are zero and speaker assignments are strictly correct; maximize minimum original utterance duration among groups with >=4 s enrollment recordings.",
+  "normalizer": "chime8",
+  "speakers": [
+    {
+      "id": "5639-40744-0019_4077-13751-0015_6930-81414-0004__spk_5639",
+      "speaker_id": "5639",
+      "source_index": 1,
+      "utterance_id": "5639-40744-0019",
+      "utterance_seconds": 12.06,
+      "enrollment_utterance_id": "5639-40744-0000",
+      "enrollment_file": "enroll-5639.wav",
+      "enrollment_seconds": 4.0,
+      "reference": "WHAT YOU HAD BEST DO MY CHILD IS TO KEEP IT AND PRAY TO IT THAT SINCE IT WAS A WITNESS TO YOUR UNDOING IT WILL DEIGN TO VINDICATE YOUR CAUSE BY ITS RIGHTEOUS JUDGMENT",
+      "historical_prediction": "What you had best do my child is to keep it and pray to it that since it was a witness to your undoing it will deign to vindicate your cause by its righteous judgment.",
+      "prediction": "What you had best do my child is to keep it and pray to it that since it was a witness to your undoing it will deign to vindicate your cause by its righteous judgment.",
+      "wer_percent": 0.0,
+      "speaker_error": false,
+      "reference_words": 35,
+      "predicted_speakers": [
+        "5639"
+      ]
+    },
+    {
+      "id": "5639-40744-0019_4077-13751-0015_6930-81414-0004__spk_4077",
+      "speaker_id": "4077",
+      "source_index": 2,
+      "utterance_id": "4077-13751-0015",
+      "utterance_seconds": 13.475,
+      "enrollment_utterance_id": "4077-13751-0000",
+      "enrollment_file": "enroll-4077.wav",
+      "enrollment_seconds": 4.0,
+      "reference": "A SMALL SETTLEMENT HAD BEEN FOUNDED BY MORMON FAMILIES ON SHOAL CREEK AND HERE ON THE THIRTIETH OF OCTOBER EIGHTEEN THIRTY EIGHT A COMPANY OF TWO HUNDRED AND FORTY FELL UPON THE HAPLESS SETTLERS AND BUTCHERED A SCORE",
+      "historical_prediction": "A small settlement had been founded by mormon families on shoal creek and here on the thirtieth of october eighteen thirty eight a company of two hundred and forty fell upon the hapless settlers and butchered a score.",
+      "prediction": "A small settlement had been founded by mormon families on shoal creek and here on the thirtieth of october eighteen thirty eight a company of two hundred and forty fell upon the hapless settlers and butchered a score.",
+      "wer_percent": 0.0,
+      "speaker_error": false,
+      "reference_words": 38,
+      "predicted_speakers": [
+        "4077"
+      ]
+    },
+    {
+      "id": "5639-40744-0019_4077-13751-0015_6930-81414-0004__spk_6930",
+      "speaker_id": "6930",
+      "source_index": 3,
+      "utterance_id": "6930-81414-0004",
+      "utterance_seconds": 9.56,
+      "enrollment_utterance_id": "6930-81414-0000",
+      "enrollment_file": "enroll-6930.wav",
+      "enrollment_seconds": 4.0,
+      "reference": "THE STORY OF ITS EVIL INFLUENCE CAME BACK TO ME AND IN MY BEWILDERED CONDITION I WONDERED WHETHER THERE WAS NOT SOME TRUTH IN WHAT HAD BEEN SAID",
+      "historical_prediction": "The story of its evil influence came back to me and in my bewildered condition I wondered whether there was not some truth in what had been said.",
+      "prediction": "The story of its evil influence came back to me and in my bewildered condition I wondered whether there was not some truth in what had been said.",
+      "wer_percent": 0.0,
+      "speaker_error": false,
+      "reference_words": 28,
+      "predicted_speakers": [
+        "6930"
+      ]
+    }
+  ],
+  "sources": {
+    "LibriMix": "https://github.com/JorisCos/LibriMix",
+    "LibriSpeech": "https://www.openslr.org/12/",
+    "WHAM": "https://wham.whisper.ai/"
+  },
+  "audio_licenses": {
+    "enrollments": "CC-BY-4.0",
+    "mixture": "LibriSpeech (CC-BY-4.0) + WHAM! noise (CC-BY-NC-4.0); noncommercial use"
+  },
+  "sha256": {
+    "enroll-5639.wav": "2314af527e0038636582af99544dfc2aa760bde3cb60d7e3e63f921790055983",
+    "5639-40744-0019_4077-13751-0015_6930-81414-0004.wav": "931862b27e46ded07c6e9477865500602c78bcfb171ce47f0b0031ca7e091a92",
+    "enroll-4077.wav": "864971323bd3fd5137dbf4c0fe87b763bd2b926bac5d3376c084f752b784d626",
+    "enroll-6930.wav": "daf2234f45b3e48524d20dd397a5e24e466d95720884674132e1c1310c430932"
+  },
+  "wer_percent": 0.0,
+  "speaker_error_rate_percent": 0.0,
+  "fresh_inference": {
+    "runner": "infer.py",
+    "batch_size": 3,
+    "all_predictions_match_historical": true,
+    "all_stopped_on_eos": true,
+    "normalizer": "chime8",
+    "speaker_decision": "target WER strictly below all interferer WERs; ties count as errors"
+  },
+  "spectrogram": {
+    "shared_time_axis_seconds": [
+      0,
+      13.475
+    ],
+    "enrollment_audio_ends_at_seconds": 4,
+    "blank_region_after_enrollment_is_not_audio": true,
+    "power_db_reference": "per recording peak"
+  }
+}

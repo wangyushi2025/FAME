@@ -8,6 +8,67 @@
 
 ![FAME 模型结构](assets/fame-architecture.png)
 
+## 🎧 三说话人试听样例
+
+来自 **Libri3Mix test / mix_both**，含三人语音与噪声。三名目标说话人的 **WER 均为 0%，SER 为 0%**，已用当前 `infer.py` 重新验证。
+
+**Mixture 文件名：**
+
+`5639-40744-0019_4077-13751-0015_6930-81414-0004.wav`
+
+**[▶️ 打开试听页：mixture + 三段 4 秒 enrollment](https://yushiwang2025-fame-demo.static.hf.space/)** · 13.47 s
+
+| 说话人 | 原始语音时长 | Enrollment | WER | 说话人错误 |
+| --- | ---: | --- | ---: | ---: |
+| 5639 | 12.06 s | [▶️ 4.00 s](https://yushiwang2025-fame-demo.static.hf.space/#speaker-5639) | 0% | 0 |
+| 4077 | 13.47 s | [▶️ 4.00 s](https://yushiwang2025-fame-demo.static.hf.space/#speaker-4077) | 0% | 0 |
+| 6930 | 9.56 s | [▶️ 4.00 s](https://yushiwang2025-fame-demo.static.hf.space/#speaker-6930) | 0% | 0 |
+
+[![Mixture 与三个 enrollment 的语谱图](assets/demo/spectrograms.png)](https://yushiwang2025-fame-demo.static.hf.space/)
+
+<details>
+<summary>说话人 5639 · 参考文本与预测文本</summary>
+
+**参考文本**
+
+WHAT YOU HAD BEST DO MY CHILD IS TO KEEP IT AND PRAY TO IT THAT SINCE IT WAS A WITNESS TO YOUR UNDOING IT WILL DEIGN TO VINDICATE YOUR CAUSE BY ITS RIGHTEOUS JUDGMENT
+
+**预测文本**
+
+What you had best do my child is to keep it and pray to it that since it was a witness to your undoing it will deign to vindicate your cause by its righteous judgment.
+
+</details>
+
+<details>
+<summary>说话人 4077 · 参考文本与预测文本</summary>
+
+**参考文本**
+
+A SMALL SETTLEMENT HAD BEEN FOUNDED BY MORMON FAMILIES ON SHOAL CREEK AND HERE ON THE THIRTIETH OF OCTOBER EIGHTEEN THIRTY EIGHT A COMPANY OF TWO HUNDRED AND FORTY FELL UPON THE HAPLESS SETTLERS AND BUTCHERED A SCORE
+
+**预测文本**
+
+A small settlement had been founded by mormon families on shoal creek and here on the thirtieth of october eighteen thirty eight a company of two hundred and forty fell upon the hapless settlers and butchered a score.
+
+</details>
+
+<details>
+<summary>说话人 6930 · 参考文本与预测文本</summary>
+
+**参考文本**
+
+THE STORY OF ITS EVIL INFLUENCE CAME BACK TO ME AND IN MY BEWILDERED CONDITION I WONDERED WHETHER THERE WAS NOT SOME TRUTH IN WHAT HAD BEEN SAID
+
+**预测文本**
+
+The story of its evil influence came back to me and in my bewildered condition I wondered whether there was not some truth in what had been said.
+
+</details>
+
+四行语谱图的时间轴单位长度一致，enrollment 只画到 4 秒，其后留空。WER 使用 CHiME8 文本归一化；SER 指说话人错误率。时长为原始句子长度，非 max 模式补零后的长度。此处展示混合语音中各人的文本；enrollment 来自同一说话人的另一条录音。
+
+[样例来源与音频许可](assets/demo/ATTRIBUTION.md)
+
 ## 🛠️ 安装与下载
 
 已验证环境为 Python 3.12 和 CUDA GPU。先安装适配本机 CUDA 的 PyTorch 2.6，再执行：

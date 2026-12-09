@@ -18,7 +18,7 @@ The WavLM implementation in `modeling_fame.py` and `configuration_fame.py` distr
 
 Fine-tuning configuration records LibriSpeech train-clean-100/train-clean-360 speech and DNS5 noise, with online two-speaker/noise augmentation. The encoder also inherits upstream pretraining. No training data is distributed here. See upstream dataset terms separately.
 
-No example audio is distributed. LibriSpeech is attributed to Vassil Panayotov, Guoguo Chen, Daniel Povey, and Sanjeev Khudanpur: https://www.openslr.org/12/. No real meeting audio or user recordings are packaged.
+A selected Libri3Mix test/mix_both listening example is included under `assets/demo/` in the [GitHub repository](https://github.com/wangyushi2025/FAME). Its mixture combines LibriSpeech speech (CC BY 4.0) with WHAM! noise (CC BY-NC 4.0); enrollment clips are four-second LibriSpeech excerpts. See [demo attribution](https://github.com/wangyushi2025/FAME/blob/main/assets/demo/ATTRIBUTION.md) for source IDs, modifications and audio license scopes. LibriSpeech is attributed to Vassil Panayotov, Guoguo Chen, Daniel Povey, and Sanjeev Khudanpur: https://www.openslr.org/12/. No real meeting audio or user recordings are packaged.
 
 ## Unified FAME serialization
 
