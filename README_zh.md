@@ -121,6 +121,29 @@ python infer.py --model checkpoints/FAME \
 
 结果逐条写入 JSONL。
 
+## 📏 自动评分
+
+评分调用 `meeteval` 的 CHiME8 文本归一化接口，并使用 `kaldialign` 计算词错误。
+
+测试集 manifest 包含 `reference` 时，`infer.py` 在推理结束后自动计算 WER 和 SER。使用仓库提供的六份清单，无需额外评分参数。
+
+```text
+predictions.jsonl          # 预测文本
+predictions.metrics.json   # WER、SER 及汇总计数
+predictions.scores.jsonl   # 逐条文本、词错误和说话人判定
+```
+
+评分结果也打印到终端。所有输出文件均不覆盖已有文件。没有 `reference` 的清单只生成预测；可用 `--no-score` 关闭自动评分。SER 需要同一混合语音中所有说话人的参考文本；缺少多说话人参考时只报告 WER，SER 显示为 N/A。
+
+也可对尚未评分的预测文件单独运行：
+
+```bash
+python score.py --manifest manifests/libri3mix_both.jsonl \
+  --predictions predictions.jsonl
+```
+
+单独评分不需要加载模型或访问音频文件。
+
 ## ⚙️ 推理设置
 
 - 音频转为单声道、16 kHz；参考录音取前 4 秒，不足时右侧补零。混合语音与参考语音分别归一化。

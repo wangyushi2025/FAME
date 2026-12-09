@@ -54,9 +54,20 @@ python infer.py --model checkpoints/FAME \
   --batch-size 8 --output predictions.jsonl
 ```
 
-Choose another JSONL for another test set. Without `--data-root`, paths are resolved against the manifest's directory. The runner generates predictions; it does not compute WER/SER.
+Choose another JSONL for another test set. Without `--data-root`, paths are resolved against the manifest's directory. After inference, the runner automatically computes WER and SER using the references in these manifests. With `--output predictions.jsonl`, it also writes `predictions.metrics.json` and `predictions.scores.jsonl`.
 
-换用其他 JSONL 即可运行其他测试集。不提供 `--data-root` 时，仍按清单所在目录解析路径。脚本输出预测，不计算 WER/SER。
+换用其他 JSONL 即可运行其他测试集。不提供 `--data-root` 时，仍按清单所在目录解析路径。推理完成后，脚本自动用这些清单中的参考文本计算 WER、SER。指定 `--output predictions.jsonl` 时，还会输出 `predictions.metrics.json` 和 `predictions.scores.jsonl`。
+
+## Score existing predictions / 对已有预测评分
+
+```bash
+python score.py --manifest manifests/libri3mix_both.jsonl \
+  --predictions predictions.jsonl
+```
+
+`score.py` reads the manifest and an unscored prediction JSONL without loading a model or checking audio paths. Predictions may use either `text` or `hypothesis`. All manifest IDs must have exactly one prediction. Each included test manifest has the full two-/three-speaker reference groups required for SER. Existing report files are refused. Use `--no-score` with `infer.py` for prediction-only runs.
+
+`score.py` 无需模型或音频即可对尚未评分的 JSONL 评分，预测字段支持 `text` 或 `hypothesis`。每个 manifest ID 必须有且只有一条预测。六份测试清单均包含 SER 所需的完整双人/三人参考文本组。已有报告文件不会覆盖；仅需推理时可加 `--no-score`。
 
 ## Reported results / 评测结果
 

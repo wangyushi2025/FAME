@@ -121,6 +121,29 @@ python infer.py --model checkpoints/FAME \
 
 Results are written incrementally as JSONL.
 
+## 📏 Automatic scoring
+
+Scoring uses the `meeteval` CHiME8 normalization interface and `kaldialign` word alignment.
+
+When the test manifest contains `reference`, `infer.py` automatically computes WER and SER after inference. The six included test manifests are ready to use; no extra scoring flag is needed.
+
+```text
+predictions.jsonl          # Predictions
+predictions.metrics.json   # WER, SER and aggregate counts
+predictions.scores.jsonl   # Per-query texts, word errors and speaker decisions
+```
+
+Scores are also printed to the terminal. Existing output files are not overwritten. Unlabeled manifests produce predictions only; use `--no-score` to disable scoring. SER requires the speaker references from each mixture; without multiple speaker references, WER is reported and SER is N/A.
+
+To score an existing, unscored prediction file:
+
+```bash
+python score.py --manifest manifests/libri3mix_both.jsonl \
+  --predictions predictions.jsonl
+```
+
+Standalone scoring does not load the model or access audio files.
+
 ## ⚙️ Inference settings
 
 - Audio is converted to mono, 16 kHz. Enrollment uses the first four seconds, with right zero padding if shorter. Mixture and enrollment are normalized independently.

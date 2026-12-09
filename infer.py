@@ -76,6 +76,7 @@ def main():
     parser.add_argument("--batch-size", type=int, default=1)
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--max-new-tokens", type=int, default=1024)
+    parser.add_argument("--no-score", action="store_true", help="Skip automatic scoring of labeled manifests")
     args = parser.parse_args()
     if not args.model.is_dir():
         parser.error("--model must be a downloaded local model directory")
@@ -91,11 +92,21 @@ def main():
         parser.error("Require batch-size > 0 and 1 <= max-new-tokens <= 1024")
     if args.output and args.output.exists():
         parser.error(f"Output already exists: {args.output}")
+    scorer = None
+    metrics_path = details_path = None
     if args.manifest:
         # Validate the entire list before loading weights or creating output.
         for _ in read_manifest(args.manifest, args.data_root):
             pass
         rows = read_manifest(args.manifest, args.data_root)
+        if not args.no_score:
+            from score import optional_scorer, report_paths
+            scorer = optional_scorer(args.manifest)
+            if scorer is not None and args.output:
+                metrics_path, details_path = report_paths(args.output)
+                for path in (metrics_path, details_path):
+                    if path.exists():
+                        parser.error(f"Output already exists: {path}")
     else:
         for path in (args.audio, args.enrollment):
             if not path.is_file():
@@ -111,17 +122,29 @@ def main():
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
     destination = args.output.open("x", encoding="utf-8") if args.output else nullcontext(sys.stdout)
-    with destination as stream:
+    scores = details_path.open("x", encoding="utf-8") if details_path else nullcontext(None)
+    with destination as stream, scores as score_stream:
         for count, result in enumerate(transcribe(model, processor, rows, device=args.device,
                                       batch_size=args.batch_size, max_new_tokens=args.max_new_tokens), 1):
             if args.audio and not args.output:
                 print(result["text"], file=stream, flush=True)
             else:
                 print(json.dumps(result, ensure_ascii=False), file=stream, flush=True)
+            if scorer is not None:
+                detail = scorer.add(result)
+                if score_stream is not None:
+                    print(json.dumps(detail, ensure_ascii=False), file=score_stream, flush=True)
             if not result["stopped_on_eos"]:
                 print(f"Warning: {result['id']} reached the token limit; text may be truncated", file=sys.stderr)
             if args.manifest and count % args.batch_size == 0:
                 print(f"Processed {count} queries", file=sys.stderr)
+    if scorer is not None:
+        from score import print_summary, write_summary
+        summary = scorer.finish()
+        if metrics_path:
+            write_summary(metrics_path, summary)
+            print(f"Scores: {metrics_path} · {details_path}", file=sys.stderr)
+        print_summary(summary)
 
 
 if __name__ == "__main__":
