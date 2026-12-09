@@ -2,169 +2,59 @@
 
 [中文说明](README_zh.md)
 
-Enrollment-conditioned target-speaker automatic speech recognition with a WavLM-Large encoder, a frame-stacking projector, and the frozen Qwen3-ASR-1.7B text decoder.
+Target-speaker ASR with WavLM-Large, a frame-stacking projector and the Qwen3-ASR-1.7B text decoder. Give FAME a mixture recording and a reference recording of the target speaker; it transcribes that speaker. English is the evaluated language.
 
-Given a mixture recording and a short reference recording of the desired speaker, FAME transcribes that speaker directly. This first release provides offline file inference, a Python API, a JSONL batch CLI, and an inference-only export of checkpoint **111000**. English is the evaluated language. The model does not output separated audio or speaker timestamps.
-
-## Install
+## Setup
 
 Python 3.12 and a CUDA GPU are the tested environment. Install PyTorch 2.6 for your CUDA environment, then:
 
 ```bash
 git clone https://github.com/wangyushi2025/FAME.git
 cd FAME
-python -m pip install .
-fame --help
+pip install -r requirements.txt
+hf download YushiWang2025/FAME --local-dir checkpoints/FAME
 ```
 
-The package pins `qwen-asr==0.0.6` and `transformers==4.57.6` to preserve the experiment's model and generation behavior. No vLLM or FlashAttention installation is required. See [the tested environment](docs/environment.txt) and [validation](docs/VALIDATION.md).
+The [HF directory](https://huggingface.co/YushiWang2025/FAME) includes all weights, tokenizer and model code. No separate Qwen or WavLM download is needed. Once dependencies and the model are downloaded, inference runs offline. The script loads custom code from that local directory using `trust_remote_code=True`.
 
-## Model directory
-
-The primary release is a complete Transformers custom-model directory, `FAME-checkpoint-111000-hf`; no external Qwen/WavLM model download is required. Install Python/CUDA dependencies before offline use. Weights are hosted at [YushiWang2025/FAME](https://huggingface.co/YushiWang2025/FAME).
-
-```text
-FAME-checkpoint-111000-hf/
-  config.json                         # Complete architecture, model_type=fame
-  generation_config.json
-  model.safetensors.index.json         # All 804 tensors in one index
-  model-00001-of-00003.safetensors
-  model-00002-of-00003.safetensors
-  model-00003-of-00003.safetensors
-  processor_config.json
-  preprocessor_config.json
-  tokenizer.json
-  tokenizer_config.json
-  chat_template.jinja
-  configuration_fame.py
-  modeling_fame.py
-  processing_fame.py
-  README.md / licenses / attribution
-```
-
-Weights use `audio_encoder.*`, `projector.*`, and `language_model.*` namespaces. All original FP32 WavLM/projector and BF16 Qwen values are retained. The original Qwen audio tower, duplicate processor assets, training state and caches are omitted. This is a custom architecture loaded through `trust_remote_code=True`, not an architecture built into stock Transformers. See [the model card and interface](docs/HF_MODEL.md).
-
-Download the complete model directory from [YushiWang2025/FAME](https://huggingface.co/YushiWang2025/FAME):
+## One recording
 
 ```bash
-hf download YushiWang2025/FAME --local-dir checkpoints/FAME-checkpoint-111000-hf
+python infer.py --model checkpoints/FAME \
+  --audio /path/to/mixture.wav --enrollment /path/to/speaker.wav
 ```
 
-The HF model repository contains exactly three Python modules: `configuration_fame.py`, `modeling_fame.py`, and `processing_fame.py`. The complete WavLM/prefix/projector/Qwen model implementation is consolidated into those modules. There are no loose helper modules, standalone runner, checksum manifest or `releases/` copies. Tools and validation remain in this GitHub repository. Model weights and their index are unchanged.
+This prints the target-speaker transcript. Add `--output prediction.jsonl` to save a JSONL record.
 
-The downloaded directory is sufficient for offline AutoModel/AutoProcessor loading once dependencies are installed. The installed CLI/API supports old component/adapter directories too.
+## A test set
 
-## Transcribe one recording
-
-```bash
-fame --model checkpoints/FAME-checkpoint-111000-hf \
-  --audio /path/to/mixture.wav \
-  --enrollment /path/to/speaker.wav \
-  --device cuda:0
-```
-
-Audio is downmixed by averaging channels and resampled to 16 kHz. Enrollment uses the first four seconds, or is padded with zeros on the right if shorter. Mixture and prepared enrollment are independently normalized using the saved WavLM feature extractor **before batch padding**. A clean enrollment recording containing only the target speaker is preferable.
-
-The unified model directory loads every component locally and does not use `--base-model`. CPU debugging requires `--device cpu --dtype float32`. For old adapter-only bundles, the legacy `--base-model` override remains available.
-
-## Transformers API
-
-```python
-from transformers import AutoModel, AutoProcessor
-
-path = "checkpoints/FAME-checkpoint-111000-hf"
-processor = AutoProcessor.from_pretrained(path, trust_remote_code=True, local_files_only=True)
-model = AutoModel.from_pretrained(path, trust_remote_code=True, local_files_only=True,
-                                 dtype="auto").to("cuda:0").eval()
-inputs = processor(audio="mixture.wav", enrollment="speaker.wav", return_tensors="pt").to("cuda:0")
-ids = model.generate(**inputs, max_new_tokens=256, do_sample=False, repetition_penalty=1.05)
-print(processor.batch_decode(ids[:, inputs["input_ids"].shape[1]:], skip_special_tokens=True,
-                             clean_up_tokenization_spaces=False))
-```
-
-`generate` returns prompt + generated IDs. The processor accepts file paths or NumPy waveform arrays, batches, and either one shared enrollment or a reference per recording. `sampling_rate` applies to arrays; file sample rates are read from each file. `AutoModelForCausalLM` is also supported.
-
-Use `dtype="auto"` and `.to(device)` to preserve original component precision. The model keeps encoder/projector in FP32 while Qwen remains BF16. Do not globally cast the whole model to BF16 when preserving encoder precision.
-
-Standard serialization is supported:
-
-```python
-model.save_pretrained("saved-fame", max_shard_size="2GB")
-processor.save_pretrained("saved-fame")
-```
-
-The convenience API remains available:
-
-```python
-from target_speaker_asr import TargetSpeakerASR
-model = TargetSpeakerASR.from_pretrained("checkpoints/FAME-checkpoint-111000-hf")
-print(model.transcribe(audio="mixture.wav", enrollment="speaker.wav"))
-```
-
-## Batch CLI
-
-Create a JSONL manifest. Audio paths are relative to the manifest file or absolute; IDs must be unique:
+Create a JSONL list, one target-speaker query per line:
 
 ```json
-{"id":"sample-1","audio":"mixture.wav","enrollment":"speaker-a.wav"}
-{"id":"sample-2","audio":"mixture.wav","enrollment":"speaker-b.wav"}
+{"id":"sample-1","audio":"audio/mixture.wav","enrollment":"audio/speaker-a.wav"}
+{"id":"sample-2","audio":"audio/mixture.wav","enrollment":"audio/speaker-b.wav"}
 ```
+
+Paths are relative to the JSONL file or absolute. IDs must be unique. The two lines above query different speakers in the same mixture. See [the format example](examples/test.jsonl); supply your own recordings.
 
 ```bash
-fame --model checkpoints/FAME-checkpoint-111000-hf \
-  --manifest examples/batch.jsonl --batch-size 2 --output results/predictions.jsonl
+python infer.py --model checkpoints/FAME \
+  --manifest /path/to/test.jsonl --batch-size 2 --output predictions.jsonl
 ```
 
-Output includes `id`, `text`, `generated_tokens`, `stopped_on_eos`, and `token_budget`. Existing output files are refused. Batch mode holds the manifest and results in memory; it is intended for modest file collections, not a resumable benchmark service. `examples/batch.jsonl` documents the schema; provide your own audio files or build the LibriSpeech example below.
+Results are written incrementally as JSONL with `id`, `text`, `generated_tokens`, `stopped_on_eos` and `token_budget`. Without `--output`, JSONL goes to stdout; progress goes to stderr. Existing output files are refused. An interrupted run can leave a partial output; automatic resume and benchmark scoring are not included.
 
-Decoding is greedy, with repetition penalty 1.05 and EOS IDs inherited from the base model. The duration budget is `min(1024, max(128, ceil(longest_audio_seconds * 8 + 64)))`, capped by `--max-new-tokens`. A result with `stopped_on_eos=false` may be truncated. The default prompt limit is 8192 tokens; longer recordings are rejected instead of silently clipped. Automatic segmentation, streaming, and multilingual validation are outside v0.1.
+## Inference details
 
-## Reproducible example
+- Audio is downmixed and resampled to 16 kHz. Enrollment uses the first four seconds, with right zero padding if shorter. Mixture and enrollment are normalized independently.
+- Original precision is preserved on CUDA: FP32 encoder/projector, BF16 Qwen. No quantization. CPU debugging uses `--device cpu` and loads FP32.
+- Decoding is greedy with repetition penalty 1.05. The token budget follows audio duration and is capped at 1024; lower it with `--max-new-tokens`. `stopped_on_eos=false` means the transcript may be truncated.
+- No streaming, automatic long-recording segmentation, separated audio or speaker timestamps. The default model prompt limit is 8192 tokens.
 
-To build a two-speaker example from a local **LibriSpeech test-clean** copy:
+The repository contains the runner, dependencies and input-format example. The three model modules (`configuration_fame.py`, `modeling_fame.py`, `processing_fame.py`) live with the weights on HF. There is no FAME package installation or separate API/CLI wrapper.
 
-```bash
-python scripts/prepare_librispeech_demo.py \
-  --librispeech /path/to/LibriSpeech/test-clean --output examples/demo
-fame --model checkpoints/FAME-checkpoint-111000-hf \
-  --manifest examples/demo/batch.jsonl --batch-size 2
-```
+## Model and license
 
-The script creates a deterministic RMS-balanced mixture and two separate enrollment files, with source utterance IDs. Audio is generated locally and is not bundled with the code. See [examples](examples/README.md).
+Checkpoint **111000**. Historical evaluation over 43,100 target-speaker queries reported **4.64% WER** and **0.45% speaker error rate**; these are original experiment results, not a fresh benchmark of this runner. Training used LibriSpeech with DNS5 noise augmentation. Non-English and absent-target accuracy are not established.
 
-## Export the unified model
-
-From the verified compact offline bundle:
-
-```bash
-python scripts/export_hf_model.py \
-  --bundle /path/to/FAME-offline-checkpoint-111000 \
-  --output checkpoints/FAME-checkpoint-111000-hf
-python scripts/verify_bundle.py checkpoints/FAME-checkpoint-111000-hf
-```
-
-The exporter copies every retained tensor into unified shards without dtype conversion and verifies each value bitwise. Shard names and parameter prefixes change; tensor values do not. All model components live in one weight index and all architecture settings in one top-level config. There are no external base-model references to resolve during loading.
-
-For the original experiment-to-compact conversion, `scripts/export_checkpoint.py` and `scripts/build_offline_bundle.py` are retained as migration tools. They are not bundled into the inference model directory. Native model directories do not require a separate checksum manifest; the Hub tracks the file hashes.
-
-## Evaluation
-
-The existing checkpoint-111000 evaluation records report:
-
-| Dataset | Target-speaker samples | WER (%) | Speaker error rate (%) |
-| --- | ---: | ---: | ---: |
-| Libri2Mix clean | 6,000 | 2.05 | 0.03 |
-| Libri2Mix both | 6,000 | 4.74 | 0.15 |
-| Libri3Mix clean | 9,000 | 4.14 | 0.21 |
-| Libri3Mix both | 9,000 | 10.59 | 1.32 |
-| LibriSpeechMix 2 speakers | 5,240 | 1.97 | 0.06 |
-| LibriSpeechMix 3 speakers | 7,860 | 2.55 | 0.52 |
-| Overall | 43,100 | 4.64 | 0.45 |
-
-These are historical experiment results, not a fresh full evaluation of this release. A mixture is counted once per target speaker. SER here means **speaker** error rate, not sentence error rate. Exact counts are in [evaluation.json](docs/evaluation.json). See [evaluation details](docs/EVALUATION.md) before comparing numbers across systems.
-
-## License and attribution
-
-Code is Apache-2.0. The fine-tuned encoder is derived from `microsoft/wavlm-large`; its model card links to CC BY-SA 3.0, so encoder weights are distributed under that license with attribution. The projector uses Apache-2.0. The retained Qwen text weights and assets use their upstream Apache-2.0 license; the full archive redistributes them with attribution. The code license does not replace model or dataset licenses. See [third-party notices](THIRD_PARTY_NOTICES.md).
-
-FAME is a research inference release. Training code, training audio, private meeting recordings, experiment logs, and optimizer states are not included.
+Code/projector and Qwen assets: Apache-2.0. WavLM encoder weights: CC BY-SA 3.0. See [third-party notices](THIRD_PARTY_NOTICES.md) and the licenses included with the model.

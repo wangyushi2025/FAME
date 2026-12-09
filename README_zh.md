@@ -1,46 +1,58 @@
 # FAME
 
-基于 WavLM-Large、帧堆叠 projector 和冻结的 Qwen3-ASR-1.7B 解码器，实现目标说话人语音识别。输入混合语音和目标说话人的参考录音，输出该说话人的识别文本。
+目标说话人语音识别：输入混合语音和目标说话人的参考录音，输出该说话人的文本。模型由 WavLM-Large、帧堆叠 projector 和 Qwen3-ASR-1.7B 文本解码器组成。当前验证语言为英语。
 
-首版发布 checkpoint-111000 的推理代码与独立权重包，支持单文件、Python API 和 JSONL 批量推理。当前验证语言为英语。
+## 安装与下载
 
-## 模型目录与加载
-
-当前主版本为统一的 Transformers 自定义模型目录 `FAME-checkpoint-111000-hf`：顶层 `config.json` 描述完整架构；一个权重索引管理 WavLM、projector、Qwen 文本解码器的全部权重；processor/tokenizer 和模型实现代码放在同一目录。
-
-Python/CUDA 依赖事先安装好后，下载完整模型目录，即可离线运行，不再单独下载 Qwen 或 WavLM：
+已验证环境为 Python 3.12 和 CUDA GPU。先安装适配本机 CUDA 的 PyTorch 2.6，再执行：
 
 ```bash
-hf download YushiWang2025/FAME --local-dir FAME-checkpoint-111000-hf
+git clone https://github.com/wangyushi2025/FAME.git
+cd FAME
+pip install -r requirements.txt
+hf download YushiWang2025/FAME --local-dir checkpoints/FAME
 ```
 
-标准接口：
+完整 HF 目录包含全部权重、tokenizer 和三个模型实现文件，无需另外下载 Qwen 或 WavLM。依赖和模型准备好后，推理完全离线。脚本通过 `trust_remote_code=True` 加载本地模型目录中的实现。
 
-```python
-from transformers import AutoModel, AutoProcessor
+## 单条音频
 
-path = "FAME-checkpoint-111000-hf"
-processor = AutoProcessor.from_pretrained(path, trust_remote_code=True, local_files_only=True)
-model = AutoModel.from_pretrained(path, trust_remote_code=True, local_files_only=True,
-                                 dtype="auto").to("cuda:0").eval()
-inputs = processor(audio="mixture.wav", enrollment="speaker.wav", return_tensors="pt").to("cuda:0")
-ids = model.generate(**inputs, max_new_tokens=256, do_sample=False, repetition_penalty=1.05)
-text = processor.batch_decode(ids[:, inputs["input_ids"].shape[1]:], skip_special_tokens=True)
-print(text)
+```bash
+python infer.py --model checkpoints/FAME \
+  --audio /path/to/mixture.wav --enrollment /path/to/speaker.wav
 ```
 
-`generate` 遵循 Transformers 习惯，返回 prompt 加新生成的 token。模型和 processor 支持 `save_pretrained` / `from_pretrained`。这是 FAME 自定义模型，需要 `trust_remote_code=True`；不表示 stock Transformers 已内置 FAME，也不表示 vLLM 可以直接使用。
+直接打印识别文本。添加 `--output prediction.jsonl` 可保存结果。
 
-WavLM/projector 保留 FP32，Qwen 保留 BF16。使用 `dtype="auto"` 和 `.to(device)` 可保留组件精度，不要对整个模型执行 `.bfloat16()`。已删除未使用的 Qwen 音频编码器、重复资源及训练文件。音频仍按原版进行 16 kHz 转换、4 秒参考语音处理和分别归一化。
+## 整个测试集
 
-安装本项目时执行 `python -m pip install .`。便利接口 `TargetSpeakerASR.from_pretrained(...)` 和 `fame --model ...` 也支持新目录，要求 FAME 0.2.0 或更新版本；旧组件包仍兼容。完整使用方法、导出命令与依赖版本见 [English README](README.md) 和 [模型说明](docs/HF_MODEL.md)。模型已托管于 [YushiWang2025/FAME](https://huggingface.co/YushiWang2025/FAME)。HF 仓库只保留三个核心 Python 文件：`configuration_fame.py`、`modeling_fame.py`、`processing_fame.py`；已去除零散辅助模块、独立 runner、checksum manifest 和 `releases/`。权重及精度不变，命令行工具保留在本 GitHub 项目中。
+准备 JSONL 清单，每行是一条目标说话人识别任务：
 
-## 验证与限制
+```json
+{"id":"sample-1","audio":"audio/mixture.wav","enrollment":"audio/speaker-a.wav"}
+{"id":"sample-2","audio":"audio/mixture.wav","enrollment":"audio/speaker-b.wav"}
+```
 
-已有历史实验在六组测试集、43,100 个目标说话人样本上汇总得到 WER 4.64%、说话人错误率 0.45%。这是历史评测结果；本次打包验证单独比较原始推理与发布推理，见 [验证记录](docs/VALIDATION.md)。首版没有重新运行完整 benchmark。
+路径相对于 JSONL 文件所在目录，也可以使用绝对路径；`id` 必须唯一。同一段混合语音可用不同 enrollment 分别识别不同说话人。[示例清单](examples/test.jsonl)只说明格式，音频需自行准备。
 
-首版不提供流式识别、自动长音频切分、分离后的音频或说话人时间戳。非英语、真实会议、目标说话人缺席等情形尚未通过这里的评测验证。
+```bash
+python infer.py --model checkpoints/FAME \
+  --manifest /path/to/test.jsonl --batch-size 2 --output predictions.jsonl
+```
 
-## 许可
+结果逐条写入 JSONL，包含 `id`、`text`、`generated_tokens`、`stopped_on_eos` 和 `token_budget`。不指定输出文件时，结果写到标准输出，进度写到标准错误。脚本拒绝覆盖已有文件。中途失败可能留下部分结果；当前不提供自动续跑和 WER 评分。
 
-代码和 projector 使用 Apache-2.0。WavLM encoder 权重按照上游模型页链接的 CC BY-SA 3.0 保留许可与归属；Qwen 基础模型及 tokenizer/processor 使用其上游 Apache-2.0。不同组件的许可见 [第三方说明](THIRD_PARTY_NOTICES.md)。
+## 推理设置
+
+- 音频转为单声道、16 kHz；参考录音取前 4 秒，不足时右侧补零。混合语音与参考语音分别归一化。
+- CUDA 推理保留 encoder/projector 的 FP32 和 Qwen 的 BF16，无量化。CPU 调试使用 `--device cpu`，模型加载为 FP32。
+- 默认贪心解码，重复惩罚为 1.05；生成预算按音频时长计算，上限 1024，可通过 `--max-new-tokens` 调低。`stopped_on_eos=false` 表示结果可能被截断。
+- 默认模型 prompt 上限为 8192 tokens；不提供自动长音频切分、流式识别、分离音频和说话人时间戳。
+
+GitHub 只维护推理脚本、依赖和输入示例。三个核心模型文件随 HF 权重一起下载，无需安装 FAME Python 包。
+
+## 模型与许可
+
+发布 checkpoint **111000**。原实验在 43,100 个目标说话人任务上汇总 WER **4.64%**、说话人错误率 **0.45%**；这是历史实验结果，本次脚本调整未重跑完整 benchmark。训练使用 LibriSpeech 和 DNS5 噪声增强，非英语及目标说话人缺席场景尚未验证。
+
+代码/projector 和 Qwen 资源使用 Apache-2.0；WavLM encoder 权重使用 CC BY-SA 3.0。见[第三方说明](THIRD_PARTY_NOTICES.md)及模型目录内的许可证。

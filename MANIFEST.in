@@ -1,5 +1,0 @@
-include README.md README_zh.md THIRD_PARTY_NOTICES.md
-recursive-include docs *.md *.json *.txt
-recursive-include scripts *.py
-recursive-include tests *.py
-recursive-include examples *.md *.jsonl
