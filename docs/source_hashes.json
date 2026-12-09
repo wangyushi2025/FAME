@@ -1,0 +1,7 @@
+{
+  "source_snapshot/modeling.py": "d39f2e2fc6b31faa2b2eb49c8d3b77f76e345a36cc5707b5133987376b587da2",
+  "shared/WavLM_model/model.py": "cd0608b22430e6d07c77dfea72b168a3f19501fbb2e4f55a766f14f0612d1887",
+  "shared/WavLM_model/configuration.py": "cf36fcce0da9d63ce3c5676106982f6ce000046df14542d7494e3b22b0c46063",
+  "source_snapshot/WavLM_model/model_prefix.py": "9faa47e66632a08e488009dc02af06234bec0b7aae5a5cbd6534a8a40aa021e0",
+  "source_snapshot/WavLM_model/model_predix.py": "1d7a3ba86e7a91394cb4631bdc627ac5272088c085c6f21443052aa562f80bb4"
+}

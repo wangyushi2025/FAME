@@ -1,0 +1,42 @@
+# Release validation
+
+Validation performed on 2026-12-09 for FAME v0.1.0 / checkpoint-111000. Machine: NVIDIA GeForce RTX 4090, PyTorch 2.6.0+cu124, Python 3.12.13. The tested dependency versions are listed in `environment.txt`.
+
+## Weight and base provenance
+
+The original encoder (487 tensors) and projector (6 tensors) were loaded with `weights_only=True`, exported to safetensors without dtype conversion, reloaded, and compared tensor by tensor using `torch.equal`. Every tensor matched exactly. All exported bundle files have SHA-256 checksums. Original `.pt` hashes are recorded in `model_config.json`.
+
+Both local Qwen base model shard SHA-256 values match their cached upstream Hub LFS metadata. The cached download metadata consistently names revision `7278e1e70fe206f11671096ffdd38061171dd6e5`. Exact shard hashes are in `validation.json`.
+
+The public PyPI `qwen-asr==0.0.6` wheel was compared with the experiment runtime: all Python files were identical except one removed blank line in `modeling_qwen3_asr.py`; their parsed Python syntax trees match. The installed-wheel demo used the public Qwen wheel, not a private Qwen code fork.
+
+## Original snapshot equivalence
+
+The original experiment snapshot loaded the original WavLM base and checkpoint `.pt` states. The release loaded only its exported bundle plus the Qwen base, without the original WavLM directory. Both used BF16 decoding, FP32 WavLM/projector master parameters, CUDA autocast, SDPA and batch size 2.
+
+Four target-speaker queries were selected: two speakers from a Libri2Mix-clean mixture and two speakers from a Libri3Mix-both mixture. For each batch:
+
+- Every collator output tensor was bitwise identical.
+- Projected audio features and masks were bitwise identical.
+- Generated token sequences were exactly identical.
+- Public Python API text matched the original snapshot's decoded tokens.
+
+Sample IDs, recognized text and results are recorded in `validation.json`. This is a small packaging-equivalence check, not a complete evaluation or a claim covering every audio length and batching configuration.
+
+## Installed package checks
+
+A wheel was built and installed into a separate virtual environment. Public Qwen and pinned Transformers/Hub distributions were installed there, and the `fame` executable ran from that installation. The new environment inherited other system dependencies, including PyTorch; this was **not** a fully fresh download/install of every transitive dependency.
+
+Seven automated tests passed: audio downmix/resampling, enrollment crop/right padding, empty/nonfinite inputs, manifest path resolution/duplicate IDs/missing fields, checksum corruption/path traversal, and duration-budget limits. The CI workflow runs these tests without model weights.
+
+The LibriSpeech demo construction script created one deterministic RMS-balanced two-speaker mixture. The installed CLI transcribed both speakers by changing enrollment, and both results stopped on EOS. Expected output is in `examples/demo_expected.jsonl`; audio is constructed locally rather than bundled with source.
+
+Additional installed-API checks successfully transcribed with a one-second stereo 8 kHz enrollment (resampling/downmix/right padding), and confirmed that a one-token generation cap returns `stopped_on_eos=false`. Results are in `interface_smoke.json`.
+
+## Measured workload
+
+For the four-query equivalence subset at batch size 2, the warm public API took **2.08 seconds** for **42.51 seconds of target-query audio**, with PyTorch peak allocated memory **4.89 GiB** and peak reserved memory **5.09 GiB**. Audio is counted once per target query; mixture files are reused for different speakers. Measurements exclude model loading and downloads. They apply only to this workload and are not a minimum-memory or throughput guarantee. Exact values are in `validation.json`.
+
+## Not validated here
+
+No full rerun of the 43,100-sample benchmark, hosted model download, GitHub publication, streaming, long-recording segmentation, non-English recognition or absent-speaker behavior was performed. Public asset download URLs remain to be filled in after publication.

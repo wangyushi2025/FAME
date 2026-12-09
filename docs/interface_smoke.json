@@ -1,0 +1,12 @@
+{
+  "short_stereo_8khz_enrollment": {
+    "text": "He hoped there would be stew for dinner turnips and carrots and bruised potatoes and fat mutton pieces to be ladled out in thick peppered flour fattened sauce.",
+    "nonempty": true
+  },
+  "generation_cap_1": {
+    "text": "He",
+    "generated_tokens": 1,
+    "stopped_on_eos": false,
+    "token_budget": 1
+  }
+}
