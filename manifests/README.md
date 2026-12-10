@@ -4,6 +4,20 @@ These six JSONL files define the mixture, enrollment and reference text used for
 
 六份 JSONL 定义评测使用的混合语音、注册语音和参考文本。每行对应一个目标说话人任务，路径相对于数据集根目录，本目录不包含音频。
 
+## Enrollment selection / 注册语音选择
+
+> **Default rule:** choose the **first utterance in utterance-ID order from the same speaker and the same chapter, excluding the target utterance in the mixture**. For example, a target ending in `-0000` uses `-0001`; other targets normally use `-0000`. Inference uses the first four seconds, right-padding shorter recordings with zeros.
+>
+> **默认规则：从同一说话人、同一章节中，按语句 ID 顺序选择首条非目标语句作为 enroll**（排除混合语音中的目标语句）。例如，目标语句以 `-0000` 结尾时选 `-0001`，其他目标语句通常选 `-0000`。推理时取前 4 秒，不足时右侧补零。
+
+**Exception — speaker 672 (Taylor Burton-Edward):** this reader deliberately changes his timbre to imitate different characters. Such character voices can make enrollment unrepresentative of the target speaker's voice and conflict with the goal of target-speaker speech recognition. His enrollments were therefore carefully screened rather than selected by the default rule. The released manifests preserve these curated choices: chapter `122797`, utterance suffixes `0006`, `0009`, `0010`, `0012`, `0014`, `0061`, and `0063`. This exception is preserved across all six manifests.
+
+**例外——说话人 672（Taylor Burton-Edward）：**该朗读者会刻意改变音色以模仿不同角色，这类角色化发声可能无法代表目标人的音色，不符合目标说话人语音识别的宗旨。因此，对他的 enroll 做了精细筛选，而非直接套用默认规则。发布的清单保留了这些筛选结果：章节 `122797`，语句编号为 `0006`、`0009`、`0010`、`0012`、`0014`、`0061` 和 `0063`。六份清单均保留了该例外的筛选结果。
+
+The JSONL `enrollment` field is authoritative for reproducing the reported results; do not regenerate enrollments using the default rule alone.
+
+复现已报告结果时，以 JSONL 的 `enrollment` 字段为准，不要仅按默认规则重新生成 enroll。
+
 ## Dataset layout / 数据目录
 
 Pass the parent directory below as `--data-root`. Existing dataset folders can be linked into it using these names; no audio conversion is needed.
@@ -16,17 +30,20 @@ datasets/
 │   └── wav16k/max/test/{mix_clean,mix_both}/...wav
 ├── Libri3Mix/
 │   └── wav16k/max/test/{mix_clean,mix_both}/...wav
-├── LibriSpeech/
-│   └── test-clean/<speaker>/<chapter>/...flac
+├── test-clean/
+│   └── <speaker>/<chapter>/...flac
 └── LibriSpeechMix/
     ├── test-clean-2mix/...wav
-    ├── test-clean-3mix/...wav
-    └── original/LibriSpeech/test-clean/<speaker>/<chapter>/...wav
+    └── test-clean-3mix/...wav
 ```
 
-Libri2Mix/Libri3Mix use **16 kHz, max, test** mixtures and separate LibriSpeech test-clean FLAC enrollments. LibriSpeechMix uses its supplied mixtures and WAV enrollments under `original/LibriSpeech/test-clean`. Preserve the indicated extensions and layout. Enrollment uses a different utterance from the same target speaker; inference takes its first four seconds, right-padding shorter recordings.
+Libri2Mix/Libri3Mix use **16 kHz, max, test** mixtures. LibriSpeechMix uses its supplied mixtures. **All six manifests share original LibriSpeech test-clean FLAC enrollments at `test-clean/<speaker>/<chapter>/<utterance>.flac`.** Link your existing `LibriSpeech/test-clean` directory to `datasets/test-clean` if needed.
 
-Libri2Mix/Libri3Mix 使用 **16 kHz / max / test** 混合语音，注册语音来自单独的 LibriSpeech test-clean FLAC。LibriSpeechMix 使用其已有混合语音及 `original/LibriSpeech/test-clean` 中的 WAV 注册语音。请保留扩展名与目录结构。注册语音来自目标说话人的另一条录音，推理时取前 4 秒，不足时右侧补零。
+Libri2Mix/Libri3Mix 使用 **16 kHz / max / test** 混合语音，LibriSpeechMix 使用其已有混合语音。**六份清单统一使用原版 LibriSpeech test-clean FLAC 作为 enroll，路径为 `test-clean/<speaker>/<chapter>/<utterance>.flac`。**可将已有的 `LibriSpeech/test-clean` 软链接到 `datasets/test-clean`。
+
+The 181 distinct WAV enrollments previously referenced under `LibriSpeechMix/original/LibriSpeech/test-clean` were checked against the corresponding original LibriSpeech FLAC files: sample rates and decoded samples are identical. This path simplification preserves the enrollment utterances and audio samples; no conversion is needed.
+
+原先位于 `LibriSpeechMix/original/LibriSpeech/test-clean` 下的 181 个不同 WAV enroll 已逐一与原版 LibriSpeech 对应 FLAC 核对：采样率和解码后的样本完全一致。本次简化仅统一路径，保留原有 enroll 语句及音频样本，无需转换音频。
 
 ## Fields / 字段
 
@@ -40,7 +57,7 @@ Libri2Mix/Libri3Mix 使用 **16 kHz / max / test** 混合语音，注册语音�
 {
   "id": "1089-134686-0000_2094-142345-0037_4446-2271-0014__spk_1089",
   "audio": "Libri3Mix/wav16k/max/test/mix_both/1089-134686-0000_2094-142345-0037_4446-2271-0014.wav",
-  "enrollment": "LibriSpeech/test-clean/1089/134686/1089-134686-0001.flac",
+  "enrollment": "test-clean/1089/134686/1089-134686-0001.flac",
   "target_speaker": "1089",
   "reference": "HE HOPED THERE WOULD BE STEW FOR DINNER TURNIPS AND CARROTS AND BRUISED POTATOES AND FAT MUTTON PIECES TO BE LADLED OUT IN THICK PEPPERED FLOUR FATTENED SAUCE"
 }
@@ -91,6 +108,6 @@ WER uses CHiME8 normalization and the overall WER is weighted by reference-word 
 
 - [LibriMix](https://github.com/JorisCos/LibriMix): Libri2Mix and Libri3Mix.
 - [LibriSpeech](https://www.openslr.org/12/): speech, transcripts and enrollments (CC BY 4.0).
-- LibriSpeechMix: supplied `test-clean-2mix`, `test-clean-3mix` and original WAV layout.
+- LibriSpeechMix: supplied `test-clean-2mix` and `test-clean-3mix` mixtures; enrollments use the shared original LibriSpeech FLAC files above.
 
 Audio remains subject to its dataset terms. LibriMix noisy mixtures also include WHAM! noise (CC BY-NC 4.0). These manifests distribute paths and reference text rather than recordings.
